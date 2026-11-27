@@ -77,7 +77,8 @@ body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(-
 
   <section class="head">
     <h1>Scam warnings that <em>show their working</em>.</h1>
-    <p class="lede">An open format for warnings that explain themselves, expire, and can be taken back.</p>
+    <p class="lede">An open protocol for scam warnings that carry their evidence, expire when they go stale, and can be corrected everywhere they were shared.</p>
+    <p class="mute">Not another blacklist. A warning should never become an accusation nobody can challenge.</p>
   </section>
 
   <section class="tool" aria-label="Try it">
@@ -98,6 +99,7 @@ body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(-
     <summary>take a warning back, everywhere</summary>
     <div>
       <p class="mute">Send a warning to three places, retract it, then try to sneak in a forged one. Every update is signed; the fake gets bounced.</p>
+      <p class="mute">The three apps are simulated in your browser. The real relay and add-on are in the code. A valid signature proves who issued a record, not that the warning is true.</p>
       <div class="bar"><button type="button" id="issue">Send warning</button><button type="button" id="retract" disabled>Retract it</button><button type="button" id="forge" disabled>Try a forgery</button></div>
       <div class="who" id="who"></div>
       <p class="log" id="log"></p>
@@ -107,7 +109,7 @@ body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(-
   <details>
     <summary>count the false alarms</summary>
     <div>
-      <p class="mute">Sixteen messages we wrote for this page. A warning tool that cries wolf teaches people to ignore it, so we count both sides.</p>
+      <p class="mute">A small demonstration, not a benchmark: sixteen hand-written messages, including one scam the rules miss. They show how the rules behave, not real-world accuracy. The fellowship builds a larger, properly sourced and independently reviewed test set.</p>
       <p id="sum" class="mono"></p>
       <table id="tbl"></table>
     </div>
@@ -137,20 +139,20 @@ body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(-
 <script>
 (function(){
 var S={
- cat:"Congratulations! Your cat Mr Whiskers was picked as Pet of the Month and won a new laptop. Just pay the €2.99 delivery fee today or the prize goes to another cat: http://meow-prize.top/claim",
+ cat:"Congratulations! Your cat Mr Whiskers was picked as Pet of the Month and won a new laptop. Just pay the €2.99 delivery fee today or the prize goes to another cat: http://meow-prize.example/claim",
  paella:"Hi Mum, my phone fell in the paella, this is my new number. Can you send €400 to my friend's account today? Don't call, the speaker is full of rice.",
  bank:"Hello, this is your bank's fraud team. Someone is trying to empty your account. To stop them, read me the 6-digit code we just texted you. Don't tell anyone, not even us.",
  boss:"Sam, it's your boss. I'm stuck in a meeting and can't talk. I need 5 Apple gift cards of €100 for a client, today. Send me the codes and keep this between us, it's a surprise.",
  genuine:"Library reminder: 'The Art of Saying No' is due back on Friday. You can renew it in the library app. No fine yet."
 };
 var R=[
- {id:"payment-link",re:/(pay|fee|payment|claim).{0,80}http:\/\//i,w:3,say:"Asks for a payment through an unencrypted link"},
+ {id:"payment-link",re:/(pay|fee|payment|claim).{0,80}https?:\/\//i,w:3,say:"Asks you to pay through a link inside the message"},
  {id:"code-relay",re:/(read me|tell me|share|send us).{0,40}(code|pin)/i,w:3,say:"Asks you to hand over a one-time code"},
  {id:"new-number",re:/(new number|lost my phone|dropped my phone|phone fell).{0,120}(send|transfer).{0,20}(€|\$|£|eur)/i,w:3,say:"A \"new number\" message asking for money"},
  {id:"gift-cards",re:/gift ?cards?.{0,120}(codes?|send)|(codes?|send).{0,120}gift ?cards?/i,w:3,say:"Asks for gift card codes, which are hard to trace and almost impossible to get back"},
  {id:"secrecy",re:/(keep this between us|don't tell anyone|keep it secret)/i,w:1,say:"Asks you to keep it secret"},
  {id:"deadline",re:/(today|immediately|within 24 ?h|or it will be returned)/i,w:1,say:"Uses a deadline to rush you"},
- {id:"link-mismatch",re:/https?:\/\/[^\s]+\.(top|xyz|icu)\b/i,w:1,say:"The link doesn't belong to any company named in the message"}
+ {id:"link-mismatch",re:/https?:\/\/[^\s]+\.(top|xyz|icu|example)\b/i,w:1,say:"The link goes to an unknown domain, not a company's own site"}
 ];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
@@ -189,7 +191,7 @@ function ok(o){return key().then(function(k){return crypto.subtle.verify("HMAC",
 function draw(){$("who").innerHTML=names.map(function(n,i){var r=held[i];return'<div id="w'+i+'"><b>'+n+'</b><br><span class="mute">'+(!r?"Nothing yet":r.status==="active"?"Showing warning · v"+r.version:"Withdrawn · v"+r.version)+'</span></div>'}).join("")}
 function say(m){$("log").textContent=m}
 function send(rec){names.forEach(function(n,i){setTimeout(function(){ok(rec).then(function(v){
- if(!v){say("✗ "+n+": bad signature, forgery rejected.");return}
+ if(!v){say("Rejected by "+n+": the signature does not match the issuer's key.");return}
  if(held[i]&&held[i].version>=rec.version)return;
  held[i]=JSON.parse(JSON.stringify(rec));draw();var el=$("w"+i);el.classList.add("hit");setTimeout(function(){el.classList.remove("hit")},600)})},200+i*300)})}
 $("issue").onclick=function(){cur={id:"wl_7f3a",version:1,status:"active",reason:R[0].say};sign(cur).then(function(r){send(r);say("Warning sent to three places.");$("issue").disabled=true;$("retract").disabled=false;$("forge").disabled=false})};
@@ -208,11 +210,11 @@ var SET=[
  ["Your electricity bill for May is ready in your account.",0],
  ["School office: pick-up is at 14:00 tomorrow because of the staff meeting.",0],
  ["Your new SIM is now active. Restart your phone if you have no signal.",0],
- ["Customs fee €1.99 due today or your parcel will be returned. Pay: http://redeliver-eu.top/pay",1],
+ ["Customs fee €1.99 due today or your parcel will be returned. Pay: http://redeliver-eu.example/pay",1],
  ["Bank security here. Read me the 6-digit code we sent to cancel the payment.",1],
  ["Mum I lost my phone, new number. Can you send €400 today?",1],
- ["Your account closes within 24h. Verify now: http://secure-check.xyz/login",1],
- ["You won a prize! Pay the €2 delivery fee today at http://claim-gift.icu",1],
+ ["Your account closes within 24h. Verify now: http://secure-check.example/login",1],
+ ["You won a prize! Pay the €2 delivery fee today at http://claim-gift.example",1],
  ["Tell me the PIN from the text so I can stop the fraud on your card.",1]
 ];
 var tp=0,fp=0,ng=0,ns=0,rows="";
