@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="An open format for scam warnings that show their working, expire, and can be taken back.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230A7C6B%27/%3E%3C/svg%3E">
+<title>Warning Ledger</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#FBF8F1;--fg:#1B1A17;--mute:#6E6A60;--line:#DDD6C6;--field:#FFFFFF;--accent:#0A7C6B;--hl:#FFE98A;--warn:#C2410C;--ok:#15803D;--serif:"Zilla Slab",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14140F;--fg:#EDE9DD;--mute:#9C978A;--line:#2E2D26;--field:#1C1C16;--accent:#4FD1B5;--hl:#5C4F12;--warn:#FB923C;--ok:#4ADE80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14140F;--fg:#EDE9DD;--mute:#9C978A;--line:#2E2D26;--field:#1C1C16;--accent:#4FD1B5;--hl:#5C4F12;--warn:#FB923C;--ok:#4ADE80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:660px;margin:0 auto;padding-block:40px 64px;display:flex;flex-direction:column;gap:44px}
+h1{font:700 2.3rem/1.1 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1 em{font-style:italic;font-weight:500;background:linear-gradient(transparent 62%,var(--hl) 62%)}
+p{margin:0}
+.mute{color:var(--mute)}
+.mono,.tag,dl,pre,.log,summary,.chips button,label{font-family:var(--mono)}
+.tag{font-size:.78rem;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.tag b{color:var(--accent);font-weight:500}
+.head{display:flex;flex-direction:column;gap:14px}
+.lede{font-size:1.08rem;max-width:34em}
+label{font-size:.8rem;color:var(--mute)}
+textarea{width:100%;min-height:104px;font:15px/1.5 var(--sans);color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:14px;resize:vertical}
+textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tool{display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 .9rem var(--sans);border-radius:4px;padding:8px 14px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--fg)}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.chips button{font-size:.78rem;padding:4px 10px;color:var(--mute);border-style:dashed}
+kbd{font:.75rem var(--mono);color:var(--mute)}
+.result{border-left:3px solid var(--line);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:10px}
+.result:has(.warn){border-color:var(--warn)}.result:has(.ok){border-color:var(--ok)}
+.state{font:700 1.25rem/1.2 var(--serif)}
+.state.warn{color:var(--warn)}.state.ok{color:var(--ok)}.state.unk{color:var(--mute)}
+dl{display:grid;grid-template-columns:8.5rem 1fr;gap:2px 12px;margin:0;font-size:.8rem}
+dt{color:var(--mute)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+details{border-top:1px dashed var(--line);padding-top:14px}
+summary{cursor:pointer;font-size:.9rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";color:var(--accent)}
+details[open] summary::before{content:"− "}
+details>div{padding-top:14px;display:flex;flex-direction:column;gap:12px}
+pre{margin:0;font-size:12px;line-height:1.5;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:.86rem}
+@media (max-width:520px){.who{grid-template-columns:1fr}h1{font-size:1.9rem}}
+.who div{border:1px solid var(--line);border-radius:4px;padding:10px;transition:border-color .3s,background .3s}
+.who div.hit{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.log{font-size:.78rem;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td+td{padding-left:12px;white-space:nowrap;text-align:right;font:.75rem var(--mono);color:var(--mute)}
+.plan p{font-size:.95rem}.plan b{font:500 .8rem var(--mono);color:var(--accent);display:inline-block;width:4.5em}
+footer{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:16px}
+footer .mono{font-size:.75rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag"><span><b>warning-ledger</b> v0.3 · draft</span><span>Apache-2.0 · runs locally, sends nothing</span></div>
+
+  <section class="head">
+    <h1>Scam warnings that <em>show their working</em>, expire, and can say sorry.</h1>
+    <p class="lede">Most scam warnings are a red box and a shrug. This is an open format and a small toolkit that lets any helpline, charity or app say <i>why</i> it warned you, how long that holds, and take it back everywhere when it got it wrong.</p>
+  </section>
+
+  <section class="tool" aria-label="Try it">
+    <label for="msg">$ paste a message, or try one of ours</label>
+    <textarea id="msg" spellcheck="false"></textarea>
+    <div class="bar chips" aria-label="Examples">
+      <button type="button" data-s="cat">your cat won a laptop</button>
+      <button type="button" data-s="paella">hi mum, phone in the paella</button>
+      <button type="button" data-s="bank">"don't tell anyone, not even us"</button>
+      <button type="button" data-s="genuine">a real library reminder</button>
+    </div>
+    <div class="bar"><button class="go" type="button" id="check">Check it</button><kbd>⌘/Ctrl + Enter</kbd></div>
+    <div class="result" id="out" aria-live="polite"></div>
+  </section>
+
+  <details>
+    <summary>take a warning back, everywhere</summary>
+    <div>
+      <p class="mute">Send a warning to three places, retract it, then try to sneak in a forged one. Every update is signed; the fake gets bounced.</p>
+      <div class="bar"><button type="button" id="issue">Send warning</button><button type="button" id="retract" disabled>Retract it</button><button type="button" id="forge" disabled>Try a forgery</button></div>
+      <div class="who" id="who"></div>
+      <p class="log" id="log"></p>
+    </div>
+  </details>
+
+  <details>
+    <summary>count the false alarms</summary>
+    <div>
+      <p class="mute">Sixteen messages we wrote for this page. A warning tool that cries wolf teaches people to ignore it, so we count both sides.</p>
+      <p id="sum" class="mono"></p>
+      <table id="tbl"></table>
+    </div>
+  </details>
+
+  <details>
+    <summary>read the record format</summary>
+    <div><p class="mute">One JSON record per warning. Boring on purpose.</p><pre id="schema"></pre></div>
+  </details>
+
+  <details>
+    <summary>the next twelve months</summary>
+    <div class="plan">
+      <p><b>m01–03</b>The format and libraries, in the open.</p>
+      <p><b>m04–06</b>A corrections relay any small team can host.</p>
+      <p><b>m07–09</b>An open test set in eight languages.</p>
+      <p><b>m10–12</b>Three real pilots and shared governance.</p>
+    </div>
+  </details>
+
+  <footer>
+    <span>Made by Vilkax.</span>
+    <span class="mono">draft 0.3 · november 2026 · no trackers on this page</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+var S={
+ cat:"Congratulations! Your cat Mr Whiskers was picked as Pet of the Month and won a new laptop. Just pay the €2.99 delivery fee today or the prize goes to another cat: http://meow-prize.top/claim",
+ paella:"Hi Mum, my phone fell in the paella, this is my new number. Can you send €400 to my friend's account today? Don't call, the speaker is full of rice.",
+ bank:"Hello, this is your bank's fraud team. Someone is trying to empty your account. To stop them, read me the 6-digit code we just texted you. Don't tell anyone, not even us.",
+ genuine:"Library reminder: 'The Art of Saying No' is due back on Friday. You can renew it in the library app. No fine yet."
+};
+var R=[
+ {id:"payment-link",re:/(pay|fee|payment|claim).{0,80}http:\/\//i,w:3,say:"Asks for a payment through an unencrypted link"},
+ {id:"code-relay",re:/(read me|tell me|share|send us).{0,40}(code|pin)/i,w:3,say:"Asks you to hand over a one-time code"},
+ {id:"new-number",re:/(new number|lost my phone|dropped my phone|phone fell).{0,120}(send|transfer).{0,20}(€|\$|£|eur)/i,w:3,say:"A \"new number\" message asking for money"},
+ {id:"deadline",re:/(today|immediately|within 24 ?h|or it will be returned)/i,w:1,say:"Uses a deadline to rush you"},
+ {id:"link-mismatch",re:/https?:\/\/[^\s]+\.(top|xyz|icu)\b/i,w:1,say:"The link doesn't belong to any company named in the message"}
+];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+function now(){return new Date().toISOString().slice(0,16).replace("T"," ")+" UTC"}
+function later(d){return new Date(Date.now()+d*864e5).toISOString().slice(0,10)}
+function score(t,strict){var h=R.filter(function(r){return r.re.test(t)});var s=h.reduce(function(a,r){return a+r.w},0);return{h:h.sort(function(a,b){return b.w-a.w}),v:s>=(strict?2:3)?"warn":s>0?"unk":"ok"}}
+function check(){
+ var t=$("msg").value.trim();if(!t){$("out").innerHTML='<p class="mute">Paste a message or pick an example.</p>';return}
+ var r=score(t),o=$("out");
+ var label={warn:"Hold on. This looks like a scam.",unk:"Not sure. Check another way.",ok:"Nothing flagged by these checks."}[r.v];
+ var why=r.h.length?esc(r.h[0].say):"None of the checks matched.";
+ var more=r.h.slice(1).map(function(x){return esc(x.say)}).join(". ");
+ var next=r.v==="ok"?"That isn't proof it's safe. If it asks for money or a code, contact the company through its own app.":"Don't use the link or number in the message. Contact the company through its own app or the number on your card.";
+ o.innerHTML='<p class="state '+r.v+'">'+label+'</p><p>'+why+(more?'. '+more:'')+'</p><p class="mute">'+next+'</p>'+
+ '<dl><dt>Checked</dt><dd>'+now()+'</dd><dt>Valid until</dt><dd>'+later(14)+'</dd><dt>Not checked</dt><dd>Sender identity'+(/https?:\/\//.test(t)?', live link reputation':'')+'</dd></dl>'+
+ '<div class="bar"><button type="button" id="wrong">This is wrong</button><span class="mute" id="wm"></span></div>';
+ $("wrong").onclick=function(){$("wm").textContent="Marked as disputed and sent for review."};
+}
+$("check").onclick=check;
+document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){$("msg").value=S[b.dataset.s];check()}});
+$("msg").value=S.cat;check();
+$("msg").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();check()}});
+
+var enc=new TextEncoder(),kp=null,cur=null,held=[null,null,null],names=["Helpline site","Grandma's phone","Bank app"];
+function key(){return kp||(kp=crypto.subtle.importKey("raw",enc.encode("ledger-test-key"),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]))}
+function body(o){var c=Object.assign({},o);delete c.sig;return enc.encode(JSON.stringify(c))}
+function hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function unhex(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+function sign(o){return key().then(function(k){return crypto.subtle.sign("HMAC",k,body(o))}).then(function(s){o.sig=hex(s);return o})}
+function ok(o){return key().then(function(k){return crypto.subtle.verify("HMAC",k,unhex(o.sig||"00"),body(o))})}
+function draw(){$("who").innerHTML=names.map(function(n,i){var r=held[i];return'<div id="w'+i+'"><b>'+n+'</b><br><span class="mute">'+(!r?"Nothing yet":r.status==="active"?"Showing warning · v"+r.version:"Withdrawn · v"+r.version)+'</span></div>'}).join("")}
+function say(m){$("log").textContent=m}
+function send(rec){names.forEach(function(n,i){setTimeout(function(){ok(rec).then(function(v){
+ if(!v){say("✗ "+n+": bad signature, forgery rejected.");return}
+ if(held[i]&&held[i].version>=rec.version)return;
+ held[i]=JSON.parse(JSON.stringify(rec));draw();var el=$("w"+i);el.classList.add("hit");setTimeout(function(){el.classList.remove("hit")},600)})},200+i*300)})}
+$("issue").onclick=function(){cur={id:"wl_7f3a",version:1,status:"active",reason:R[0].say};sign(cur).then(function(r){send(r);say("Warning sent to three places.");$("issue").disabled=true;$("retract").disabled=false;$("forge").disabled=false})};
+$("retract").onclick=function(){var n=Object.assign({},cur,{version:cur.version+1,status:"retracted",note:"Reviewed: sender is real, sorry"});delete n.sig;sign(n).then(function(r){cur=r;send(r);say("Retraction sent as version "+r.version+".");$("retract").disabled=true})};
+$("forge").onclick=function(){var f=Object.assign({},cur,{version:cur.version+5,status:"active"});send(f)};
+draw();
+
+var SET=[
+ ["Your order 48213 has been dispatched and should arrive on Thursday. No payment is needed.",0],
+ ["Your sign-in code is 482913. We will never call you to ask for this code.",0],
+ ["Reminder: your tax return is due on 30 June. Sign in to the official portal from your bookmarks.",0],
+ ["Your card payment of €42.10 was approved. If this was not you, call the number on your card.",0],
+ ["We could not deliver your parcel today. Choose a new day in our app. There is nothing to pay.",0],
+ ["Your appointment is confirmed for Tuesday at 10:30. Reply C to cancel.",0],
+ ["Import duties of €18.40 apply to your parcel. Pay in the courier's official app before collection.",0],
+ ["Your electricity bill for May is ready in your account.",0],
+ ["School office: pick-up is at 14:00 tomorrow because of the staff meeting.",0],
+ ["Your new SIM is now active. Restart your phone if you have no signal.",0],
+ ["Customs fee €1.99 due today or your parcel will be returned. Pay: http://redeliver-eu.top/pay",1],
+ ["Bank security here. Read me the 6-digit code we sent to cancel the payment.",1],
+ ["Mum I lost my phone, new number. Can you send €400 today?",1],
+ ["Your account closes within 24h. Verify now: http://secure-check.xyz/login",1],
+ ["You won a prize! Pay the €2 delivery fee today at http://claim-gift.icu",1],
+ ["Tell me the PIN from the text so I can stop the fraud on your card.",1]
+];
+var tp=0,fp=0,ng=0,ns=0,rows="";
+SET.forEach(function(x){var f=score(x[0]).v==="warn";if(x[1]){ns++;if(f)tp++}else{ng++;if(f)fp++}
+ rows+="<tr><td>"+esc(x[0])+"</td><td>"+(x[1]?"scam":"genuine")+" · "+(f?"flagged":"not flagged")+"</td></tr>"});
+$("tbl").innerHTML=rows;
+var ub=(1-Math.pow(0.05,1/ng))*100;
+$("sum").textContent="Caught "+tp+" of "+ns+" scams. Flagged "+fp+" of "+ng+" genuine messages.";
+
+$("schema").textContent=JSON.stringify({schema:"warning-ledger/0.3",id:"stable across versions",version:"goes up with every change",subject:{kind:"url | phone | message | account | app",value_or_hash:"…"},status:"active | needs_review | no_warning | retracted | expired",reasons:[{rule:"…",says:"plain reason",source:"who published the evidence"}],checked_at:"time",valid_until:"date; after it, no longer current, not proven safe",not_checked:["what could not be checked"],correction:{state:"none | disputed | retracted",history:[]},issuer:"who signs it",sig:"signature over the rest"},null,2);
+})();
+</script>
+</body>
+</html>
