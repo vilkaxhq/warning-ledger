@@ -6,12 +6,15 @@
   "author": "Vilkax",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test lib/test/*.test.js relay/test/*.test.js",
     "lint:addon": "npx --yes web-ext lint --source-dir addon --ignore-files dist listing",
     "build:addon": "scripts/sync-addon.sh && npx --yes web-ext build --source-dir addon --artifacts-dir addon/dist --ignore-files dist listing --overwrite-dest",
     "relay": "node relay/server.js",
-    "examples": "node scripts/make-examples.js"
+    "examples": "node scripts/make-examples.js",
+    "build:demo": "node scripts/build-demo.js"
   }
 }

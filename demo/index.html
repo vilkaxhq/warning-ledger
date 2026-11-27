@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="An open format for scam warnings that show their working, expire, and can be taken back.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230A7C6B%27/%3E%3C/svg%3E">
@@ -12,224 +11,1169 @@
 :root{--bg:#FBF8F1;--fg:#1B1A17;--mute:#6E6A60;--line:#DDD6C6;--field:#FFFFFF;--accent:#0A7C6B;--hl:#FFE98A;--warn:#C2410C;--ok:#15803D;--serif:"Zilla Slab",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14140F;--fg:#EDE9DD;--mute:#9C978A;--line:#2E2D26;--field:#1C1C16;--accent:#4FD1B5;--hl:#5C4F12;--warn:#FB923C;--ok:#4ADE80;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#14140F;--fg:#EDE9DD;--mute:#9C978A;--line:#2E2D26;--field:#1C1C16;--accent:#4FD1B5;--hl:#5C4F12;--warn:#FB923C;--ok:#4ADE80;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-main{max-width:660px;margin:0 auto;padding-block:40px 64px;display:flex;flex-direction:column;gap:44px}
-h1{font:700 2.3rem/1.1 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance}
+a{color:var(--accent)}
+.top{max-width:660px;margin:0 auto;padding-block:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.top .brand{font:700 1.05rem var(--serif);color:var(--fg);text-decoration:none}
+.top nav{display:flex;gap:16px;align-items:center;font-size:.9rem;flex-wrap:wrap}
+.top nav a{color:var(--fg);text-decoration:none}
+.top nav a:hover{color:var(--accent)}
+button.theme{padding:4px 10px;font-size:.8rem}
+main{max-width:660px;margin:0 auto;padding-block:36px 64px;display:flex;flex-direction:column;gap:48px}
+h1{font:700 1.85rem/1.15 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance}
 h1 em{font-style:italic;font-weight:500;background:linear-gradient(transparent 62%,var(--hl) 62%)}
+h2{font:700 1.3rem/1.2 var(--serif);margin:0}
 p{margin:0}
 .mute{color:var(--mute)}
-.mono,.tag,dl,pre,.log,summary,.chips button,label{font-family:var(--mono)}
-.tag{font-size:.78rem;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px}
-.tag b{color:var(--accent);font-weight:500}
-.head{display:flex;flex-direction:column;gap:14px}
-.lede{font-size:1.08rem;max-width:34em}
-label{font-size:.8rem;color:var(--mute)}
+.mono,code,pre,.log time,dl dd.mono{font-family:var(--mono)}
+code{font-size:.85em}
+.head{display:flex;flex-direction:column;gap:12px}
+.sub{font:500 1.15rem/1.4 var(--serif);font-style:italic}
+.lede{max-width:34em}
+.more{font-weight:500}
+.block{display:flex;flex-direction:column;gap:12px}
+label{font-size:.85rem;color:var(--mute)}
 textarea{width:100%;min-height:104px;font:15px/1.5 var(--sans);color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:14px;resize:vertical}
-textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tool{display:flex;flex-direction:column;gap:12px}
+textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button{font:500 .9rem var(--sans);border-radius:4px;padding:8px 14px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
 button:hover:not(:disabled){border-color:var(--fg)}
 button:disabled{opacity:.4;cursor:default}
 button.go{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-.chips button{font-size:.78rem;padding:4px 10px;color:var(--mute);border-style:dashed}
-kbd{font:.75rem var(--mono);color:var(--mute)}
+.chips button{font-size:.8rem;padding:4px 10px;color:var(--mute)}
 .result{border-left:3px solid var(--line);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:10px}
 .result:has(.warn){border-color:var(--warn)}.result:has(.ok){border-color:var(--ok)}
-.state{font:700 1.25rem/1.2 var(--serif)}
+.state{font:700 1.2rem/1.2 var(--serif)}
 .state.warn{color:var(--warn)}.state.ok{color:var(--ok)}.state.unk{color:var(--mute)}
-dl{display:grid;grid-template-columns:8.5rem 1fr;gap:2px 12px;margin:0;font-size:.8rem}
+dl{display:grid;grid-template-columns:8.5rem 1fr;gap:4px 12px;margin:0;font-size:.85rem}
 dt{color:var(--mute)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
-details{border-top:1px dashed var(--line);padding-top:14px}
-summary{cursor:pointer;font-size:.9rem;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"+ ";color:var(--accent)}
-details[open] summary::before{content:"− "}
-details>div{padding-top:14px;display:flex;flex-direction:column;gap:12px}
-pre{margin:0;font-size:12px;line-height:1.5;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto}
+@media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:.9rem;color:var(--accent)}
+details[open] summary{margin-bottom:10px}
+pre{margin:0;font-size:12px;line-height:1.5;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:.86rem}
-@media (max-width:520px){.who{grid-template-columns:1fr}h1{font-size:1.9rem}}
-.who div{border:1px solid var(--line);border-radius:4px;padding:10px;transition:border-color .3s,background .3s}
-.who div.hit{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.log{font-size:.78rem;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
-td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td+td{padding-left:12px;white-space:nowrap;text-align:right;font:.75rem var(--mono);color:var(--mute)}
-.plan p{font-size:.95rem}.plan b{font:500 .8rem var(--mono);color:var(--accent);display:inline-block;width:4.5em}
-footer{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:16px}
-footer .mono{font-size:.75rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-
-.switch{display:inline-flex;align-items:center;gap:8px;font:.8rem var(--mono);color:var(--mute);cursor:pointer;user-select:none}
+@media (max-width:520px){.who{grid-template-columns:1fr}h1{font-size:1.6rem}}
+.who>div{border:1px solid var(--line);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:6px;transition:border-color .3s,background .3s}
+.who>div.hit{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.who>div.off{border-style:dashed}
+.who>div.bad{border-color:var(--warn)}
+.who b{font-weight:500}
+.who button{font-size:.8rem;padding:4px 8px;align-self:flex-start}
+.log{font-size:.85rem;color:var(--mute);margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:2px}
+.log .no{color:var(--warn)}.log .yes{color:var(--ok)}
+.inspect{display:flex;flex-direction:column;gap:10px}
+.inspect .pass{color:var(--ok)}.inspect .fail{color:var(--warn)}
+.card{border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--field)}
+.card .state{font-size:1.1rem}
+.card ul{margin:0;padding-left:1.2em}
+.code{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:.8rem;color:var(--mute);border-bottom:1px solid var(--line)}
+.code-bar button{font-size:.8rem;padding:2px 10px}
+.code pre{border:0;border-radius:0;max-height:320px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+td,th{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+#tbl td+td{padding-left:12px;white-space:nowrap;text-align:right;color:var(--mute)}
+.matrix{max-width:420px}
+.matrix th{font-weight:500;color:var(--mute);padding-right:12px}
+.matrix td{font:700 1.3rem var(--serif);text-align:center}
+.matrix td small{display:block;font:400 .75rem var(--sans);color:var(--mute)}
+.links{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.links .mute{font-size:.85rem}
+.plan p{font-size:.95rem}.plan b{font-weight:500;color:var(--accent);display:inline-block;width:7.5em}
+footer{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:inherit}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--mute);cursor:pointer;user-select:none;align-self:flex-start}
 .switch input{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .2s}
-.switch input:checked{background:var(--warn)}.switch input:checked::after{transform:translateX(14px)}
+.switch input:checked{background:var(--accent)}.switch input:checked::after{transform:translateX(14px)}
 .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.xray{font-size:15px;line-height:2.1;background:var(--field);border:1px dashed var(--warn);border-radius:4px;padding:14px}
+.xray{font-size:15px;line-height:2.1;background:var(--field);border:1px solid var(--warn);border-radius:4px;padding:14px}
 .xray mark{background:color-mix(in srgb,var(--warn) 16%,transparent);color:inherit;border-bottom:2px solid var(--warn);padding:1px 2px}
-.xray sup{font:500 .62rem var(--mono);color:var(--warn);margin-left:4px;vertical-align:super;white-space:nowrap}
-body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--warn) 30%,transparent) 62%)}
+.xray sup{font-size:.62rem;color:var(--warn);margin-left:4px;vertical-align:super;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script>
+(() => {
+// Warning Ledger demo. Built by scripts/build-demo.js from lib/ledger.js,
+// lib/rules.js, relay/handler.js and demo/src/demo.js. Do not edit.
+"use strict";
+const L = (() => {
+// warning-ledger/0.3 reference library.
+// Plain ES module, no dependencies. Works in Node 22+ and in browsers
+// that support WebCrypto Ed25519.
+
+const SCHEMA = "warning-ledger/0.3";
+const MEDIA_TYPE = "application/vnd.warning-ledger+json";
+
+const STATUSES = ["active", "needs_review", "no_warning", "retracted", "expired"];
+const CORRECTION_STATES = ["none", "disputed", "retracted"];
+const SUBJECT_KINDS = ["url", "phone", "message", "account", "app"];
+
+const enc = new TextEncoder();
+const subtle = globalThis.crypto.subtle;
+
+// ---------- encoding helpers ----------
+
+function toBase64url(bytes) {
+  const b = new Uint8Array(bytes);
+  let s = "";
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64url(text) {
+  if (typeof text !== "string" || !/^[A-Za-z0-9_-]*$/.test(text)) {
+    throw new TypeError("not base64url");
+  }
+  const pad = text.length % 4 ? "=".repeat(4 - (text.length % 4)) : "";
+  const s = atob(text.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+// Canonical JSON as in RFC 8785 (JCS). Object members are sorted by
+// UTF-16 code units, there is no whitespace, strings and numbers are
+// written as ECMAScript JSON.stringify writes them. Records only hold
+// strings, integers, booleans, null, arrays and objects. Non-finite
+// numbers and strings with lone surrogates are refused, as JCS requires.
+// The output is the exact byte string that gets signed.
+function canonicalize(value) {
+  if (value === null || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "string") {
+    if (!value.isWellFormed()) throw new TypeError("string with a lone surrogate");
+    return JSON.stringify(value);
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new TypeError("non-finite number");
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return "[" + value.map(canonicalize).join(",") + "]";
+  if (typeof value === "object") {
+    const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
+    return "{" + keys.map((k) => canonicalize(k) + ":" + canonicalize(value[k])).join(",") + "}";
+  }
+  throw new TypeError("cannot canonicalize " + typeof value);
+}
+
+// The canonical text a signature covers: the record without `sig`.
+function signedPayload(record) {
+  const copy = { ...record };
+  delete copy.sig;
+  return canonicalize(copy);
+}
+
+function signingBytes(record) {
+  return enc.encode(signedPayload(record));
+}
+
+function clone(o) {
+  return JSON.parse(JSON.stringify(o));
+}
+
+// ---------- subjects ----------
+
+function normalizeSubject(kind, value) {
+  let v = String(value).normalize("NFC").trim().replace(/\s+/g, " ");
+  if (kind === "phone") v = v.replace(/[^\d+]/g, "");
+  if (kind === "url") v = v.toLowerCase().replace(/\/+$/, "");
+  if (kind === "account" || kind === "app") v = v.toLowerCase();
+  return v;
+}
+
+// Returns "sha256:<hex>". Only this goes over the wire, never the text.
+async function hashSubject(kind, value) {
+  if (!SUBJECT_KINDS.includes(kind)) throw new TypeError("unknown subject kind: " + kind);
+  const digest = await subtle.digest("SHA-256", enc.encode(kind + ":" + normalizeSubject(kind, value)));
+  return "sha256:" + Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// ---------- create / validate ----------
+
+function isoDate(d) {
+  return new Date(d).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+function createRecord({
+  id,
+  subject,
+  status = "active",
+  reasons = [],
+  checkedAt = new Date(),
+  validDays = 14,
+  validUntil,
+  notChecked = [],
+  issuer,
+  issuedAt,
+}) {
+  if (!id) throw new TypeError("id is required");
+  if (!issuer || !issuer.key_id) throw new TypeError("issuer.key_id is required");
+  const checked = new Date(checkedAt);
+  const until = validUntil ? new Date(validUntil) : new Date(checked.getTime() + validDays * 864e5);
+  const record = {
+    schema: SCHEMA,
+    id,
+    version: 1,
+    subject: { ...subject },
+    status,
+    reasons: reasons.map((r) => ({ ...r })),
+    checked_at: isoDate(checked),
+    issued_at: isoDate(issuedAt || checked),
+    valid_until: isoDate(until),
+    not_checked: [...notChecked],
+    correction: { state: "none", history: [] },
+    issuer: { ...issuer },
+  };
+  const errors = validateRecord(record, { requireSig: false });
+  if (errors.length) throw new TypeError("invalid record: " + errors.join("; "));
+  return record;
+}
+
+const MAX_HISTORY = 256;
+const FIELDS = ["schema", "id", "version", "subject", "status", "reasons", "checked_at", "issued_at", "valid_until", "not_checked", "correction", "issuer", "sig"];
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+// An RFC 3339 UTC time that names a real calendar moment.
+// "2026-02-30T00:00:00Z" matches the pattern but is refused.
+function isValidTime(t) {
+  if (typeof t !== "string" || !RFC3339.test(t)) return false;
+  const ms = Date.parse(t);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 19) === t.slice(0, 19);
+}
+
+function validateRecord(r, { requireSig = true } = {}) {
+  const e = [];
+  if (!r || typeof r !== "object") return ["record is not an object"];
+  if (r.schema !== SCHEMA) e.push("schema must be " + SCHEMA);
+  for (const k of Object.keys(r)) if (!FIELDS.includes(k)) e.push("unknown field " + k);
+  if (typeof r.id !== "string" || !/^[A-Za-z0-9_.:-]{3,128}$/.test(r.id)) e.push("bad id");
+  if (!Number.isInteger(r.version) || r.version < 1) e.push("version must be an integer >= 1");
+  if (!r.subject || !SUBJECT_KINDS.includes(r.subject.kind)) e.push("bad subject.kind");
+  else if (typeof r.subject.hash !== "string" || !/^sha256:[0-9a-f]{64}$/.test(r.subject.hash)) {
+    e.push("subject.hash must be sha256:<64 hex>");
+  }
+  if (r.subject && "value" in r.subject) e.push("subject.value is not allowed; send the hash");
+  if (!STATUSES.includes(r.status)) e.push("bad status");
+  if (!Array.isArray(r.reasons)) e.push("reasons must be an array");
+  else {
+    r.reasons.forEach((x, i) => {
+      if (!x || typeof x.rule !== "string" || typeof x.says !== "string" || typeof x.source !== "string") {
+        e.push("reasons[" + i + "] needs rule, says and source");
+      } else if ("evidence" in x) {
+        if (!Array.isArray(x.evidence) || x.evidence.some((v) => !v || typeof v.ref !== "string" || typeof v.provenance !== "string" ||
+          ("digest" in v && !/^sha256:[0-9a-f]{64}$/.test(v.digest)) || ("collected_at" in v && !isValidTime(v.collected_at)))) {
+          e.push("reasons[" + i + "].evidence items need ref and provenance");
+        }
+      }
+    });
+    if (r.status === "active" && r.reasons.length === 0) e.push("an active warning needs at least one reason");
+  }
+  if (!isValidTime(r.checked_at)) e.push("bad checked_at");
+  if (!isValidTime(r.issued_at)) e.push("bad issued_at");
+  if (!isValidTime(r.valid_until)) e.push("bad valid_until");
+  else if (Date.parse(r.valid_until) <= Date.parse(r.checked_at)) e.push("valid_until must be after checked_at");
+  if (!Array.isArray(r.not_checked) || r.not_checked.some((x) => typeof x !== "string")) {
+    e.push("not_checked must be an array of strings");
+  }
+  if (!r.correction || !CORRECTION_STATES.includes(r.correction.state) || !Array.isArray(r.correction.history)) {
+    e.push("bad correction");
+  } else {
+    if (r.status === "retracted" && r.correction.state !== "retracted") e.push("retracted status needs correction.state retracted");
+    if (r.correction.state === "retracted" && r.status !== "retracted") e.push("correction.state retracted needs status retracted");
+    if (r.correction.history.length !== r.version - 1) e.push("correction.history must hold one entry per earlier version");
+    if (r.correction.history.length > MAX_HISTORY) e.push("correction.history is longer than " + MAX_HISTORY);
+    else r.correction.history.forEach((h, i) => {
+      if (!h || h.version !== i + 1 || !STATUSES.includes(h.status) || !isValidTime(h.at) || typeof h.note !== "string" || h.note.length > 1000) {
+        e.push("bad correction.history[" + i + "]");
+      }
+    });
+  }
+  if (!r.issuer || typeof r.issuer.key_id !== "string" || !r.issuer.key_id) e.push("bad issuer");
+  if (requireSig) {
+    if (!r.sig || (r.sig.alg !== "Ed25519" && r.sig.alg !== "HMAC-SHA256") || typeof r.sig.value !== "string" ||
+      ("key_id" in r.sig && (typeof r.sig.key_id !== "string" || !r.sig.key_id))) {
+      e.push("bad sig");
+    }
+  }
+  return e;
+}
+
+// ---------- keys / sign / verify ----------
+
+async function generateKeyPair() {
+  return subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+}
+
+async function exportPublicKey(publicKey) {
+  return toBase64url(await subtle.exportKey("raw", publicKey));
+}
+
+async function importPublicKey(base64urlRaw) {
+  return subtle.importKey("raw", fromBase64url(base64urlRaw), { name: "Ed25519" }, true, ["verify"]);
+}
+
+// HMAC is for local tests only. verify() refuses it unless allowHmac is set.
+async function hmacTestKey(secret) {
+  return subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+
+function algOf(key) {
+  if (key.algorithm.name === "Ed25519") return "Ed25519";
+  if (key.algorithm.name === "HMAC") return "HMAC-SHA256";
+  throw new TypeError("unsupported key: " + key.algorithm.name);
+}
+
+// keyId names the signing key when it is not issuer.key_id, for example
+// after a key rotation or for a delegated retraction key. It sits in
+// `sig`, outside the signed bytes; a wrong value only makes verify fail.
+async function sign(record, key, { keyId } = {}) {
+  const alg = algOf(key);
+  const out = clone(record);
+  delete out.sig;
+  const errors = validateRecord(out, { requireSig: false });
+  if (errors.length) throw new TypeError("invalid record: " + errors.join("; "));
+  const raw = await subtle.sign(alg === "Ed25519" ? "Ed25519" : "HMAC", key, signingBytes(out));
+  out.sig = { alg, value: toBase64url(raw) };
+  if (keyId && keyId !== out.issuer.key_id) out.sig.key_id = keyId;
+  return out;
+}
+
+async function verify(record, key, { allowHmac = false } = {}) {
+  if (!record || !record.sig || !key) return false;
+  let alg;
+  try {
+    alg = algOf(key);
+  } catch {
+    return false;
+  }
+  if (record.sig.alg !== alg) return false;
+  if (alg === "HMAC-SHA256" && !allowHmac) return false;
+  if (validateRecord(record).length) return false;
+  try {
+    return await subtle.verify(alg === "Ed25519" ? "Ed25519" : "HMAC", key, fromBase64url(record.sig.value), signingBytes(record));
+  } catch {
+    return false;
+  }
+}
+
+// ---------- corrections ----------
+
+const KEEP_ON_UPDATE = ["schema", "id", "subject", "issuer"];
+
+// Returns an unsigned next version. `changes` may set status, reasons,
+// valid_until, not_checked, checked_at. Sign the result before sending.
+function supersede(prev, changes = {}, { note = "", at = new Date() } = {}) {
+  const next = clone(prev);
+  delete next.sig;
+  for (const k of Object.keys(changes)) {
+    if (KEEP_ON_UPDATE.includes(k) || k === "version" || k === "correction" || k === "sig") {
+      throw new TypeError("cannot change " + k + " in an update");
+    }
+    next[k] = clone(changes[k]);
+  }
+  next.version = prev.version + 1;
+  next.issued_at = isoDate(at);
+  next.correction = {
+    state: next.status === "retracted" ? "retracted" : changes.disputed ? "disputed" : "none",
+    history: [...prev.correction.history, { version: prev.version, status: prev.status, at: isoDate(at), note }],
+  };
+  delete next.disputed;
+  return next;
+}
+
+function retract(prev, note, { at = new Date() } = {}) {
+  if (!note) throw new TypeError("a retraction needs a note saying why");
+  return supersede(prev, { status: "retracted" }, { note, at });
+}
+
+function dispute(prev, note, { at = new Date() } = {}) {
+  return supersede(prev, { status: "needs_review", disputed: true }, { note, at });
+}
+
+// ---------- reading ----------
+
+// True only for a warning that is still in force. A record that is not
+// current says nothing about safety: it is old, withdrawn or empty.
+function isCurrent(record, now = new Date()) {
+  if (!record || record.status === "retracted" || record.status === "expired") return false;
+  return Date.parse(record.valid_until) > new Date(now).getTime();
+}
+
+// Effective status as a reader should show it.
+function effectiveStatus(record, now = new Date()) {
+  if (record.status === "retracted") return "retracted";
+  if (Date.parse(record.valid_until) <= new Date(now).getTime()) return "expired";
+  return record.status;
+}
+
+function signerOf(record) {
+  return (record && record.sig && record.sig.key_id) || (record && record.issuer && record.issuer.key_id);
+}
+
+// resolveKey(key_id, record) returns null for an untrusted key, a
+// CryptoKey, or { key, role, issuer } where role is "issue" or
+// "retract" and issuer names the issuer the key belongs to.
+async function resolve(resolveKey, keyId, record) {
+  const got = await resolveKey(keyId, record);
+  if (!got) return null;
+  if (got.key) return { role: "issue", ...got };
+  return { key: got, role: "issue", issuer: keyId };
+}
+
+// Decide whether `incoming` replaces `held`. Highest valid version wins.
+async function mergeOne(held, incoming, { resolveKey, allowHmac = false } = {}) {
+  if (typeof resolveKey !== "function") throw new TypeError("resolveKey is required");
+  const keep = (reason) => ({ accepted: false, record: held || null, reason });
+  if (!incoming || !incoming.issuer) return keep("not a record");
+  const signer = signerOf(incoming);
+  const info = await resolve(resolveKey, signer, incoming);
+  if (!info) return keep("unknown issuer");
+  if (!(await verify(incoming, info.key, { allowHmac }))) return keep("invalid issuer signature");
+  if (signer !== incoming.issuer.key_id) {
+    const base = await resolve((id, r) => resolveKey(id, r, { owner: true }), incoming.issuer.key_id, incoming);
+    if (!base || !info.issuer || base.issuer !== info.issuer) return keep("signer does not belong to the issuer");
+  }
+  if (info.role === "retract" && incoming.status !== "retracted") return keep("retraction key may only retract");
+  if (info.role !== "issue" && info.role !== "retract") return keep("key may not sign records");
+  if (!held) return { accepted: true, record: incoming, reason: "new" };
+  if (held.id !== incoming.id) return keep("different id");
+  if (held.issuer.key_id !== incoming.issuer.key_id) return keep("different issuer");
+  if (held.subject.hash !== incoming.subject.hash) return keep("subject changed");
+  if (incoming.version < held.version) return keep("older version");
+  if (incoming.version === held.version) {
+    return keep(canonicalize(incoming) === canonicalize(held) ? "already held" : "conflicting copy of same version");
+  }
+  if (Date.parse(incoming.issued_at) < Date.parse(held.issued_at)) return keep("issued_at went backwards");
+  return { accepted: true, record: incoming, reason: "newer version" };
+}
+
+// Merge a list of incoming records into a Map of id -> record.
+// Returns { held, results } where results lists each decision.
+async function merge(held, incoming, opts) {
+  const out = new Map(held);
+  const results = [];
+  for (const rec of incoming) {
+    const id = rec && rec.id;
+    const r = await mergeOne(out.get(id), rec, opts);
+    if (r.accepted) out.set(id, r.record);
+    results.push({ id, version: rec && rec.version, accepted: r.accepted, reason: r.reason });
+  }
+  return { held: out, results };
+}
+
+// ---------- issuers and trust ----------
+
+// An issuer publishes its keys at https://<domain>/.well-known/warning-ledger.json:
+// { "schema": "warning-ledger-issuer/0.3", "issuer": "<domain>", "name": "...",
+//   "keys": [{ "key_id", "alg": "Ed25519", "public_key", "role": "issue" | "retract",
+//              "revoked_at"?: time, "compromised"?: true }] }
+const ISSUER_SCHEMA = "warning-ledger-issuer/0.3";
+const WELL_KNOWN_PATH = "/.well-known/warning-ledger.json";
+const DOMAIN = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+function validateIssuerDocument(doc, domain) {
+  const e = [];
+  if (!doc || typeof doc !== "object") return ["issuer document is not an object"];
+  if (doc.schema !== ISSUER_SCHEMA) e.push("schema must be " + ISSUER_SCHEMA);
+  if (doc.issuer !== domain) e.push("issuer must equal the domain it was fetched from");
+  if (!Array.isArray(doc.keys) || !doc.keys.length) e.push("keys must be a non-empty array");
+  else {
+    const seen = new Set();
+    doc.keys.forEach((k, i) => {
+      if (!k || typeof k.key_id !== "string" || !k.key_id || seen.has(k.key_id)) e.push("keys[" + i + "] needs a unique key_id");
+      else seen.add(k.key_id);
+      if (!k || k.alg !== "Ed25519") e.push("keys[" + i + "].alg must be Ed25519");
+      if (!k || typeof k.public_key !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(k.public_key)) e.push("keys[" + i + "].public_key must be 32 bytes base64url");
+      if (!k || (k.role !== "issue" && k.role !== "retract")) e.push("keys[" + i + "].role must be issue or retract");
+      if (k && "revoked_at" in k && !isValidTime(k.revoked_at)) e.push("keys[" + i + "].revoked_at is not a valid time");
+      if (k && "compromised" in k && typeof k.compromised !== "boolean") e.push("keys[" + i + "].compromised must be true or false");
+    });
+  }
+  return e;
+}
+
+// Fetches and checks an issuer document. `fetch` is pluggable so tests,
+// browsers and servers can supply their own.
+async function discoverIssuer(domain, { fetch: get = globalThis.fetch } = {}) {
+  const d = String(domain).toLowerCase();
+  if (!DOMAIN.test(d)) throw new TypeError("not a domain name: " + domain);
+  const res = await get("https://" + d + WELL_KNOWN_PATH, { redirect: "error", credentials: "omit", cache: "no-store" });
+  if (!res.ok) throw new Error("issuer document answered " + res.status);
+  const doc = await res.json();
+  const errors = validateIssuerDocument(doc, d);
+  if (errors.length) throw new Error("bad issuer document: " + errors.join("; "));
+  return doc;
+}
+
+// A client-side trust list built from issuer documents the user or the
+// app has chosen. Returns resolveKey for mergeOne and merge.
+// A key marked compromised refuses every record it signed. A key with
+// revoked_at refuses records issued at or after that time.
+async function createTrustList(docs) {
+  const keys = new Map();
+  for (const doc of docs) {
+    const errors = validateIssuerDocument(doc, doc && doc.issuer);
+    if (errors.length) throw new TypeError("bad issuer document: " + errors.join("; "));
+    for (const k of doc.keys) {
+      if (keys.has(k.key_id)) throw new TypeError("key_id listed by two issuers: " + k.key_id);
+      keys.set(k.key_id, { ...k, issuer: doc.issuer, key: await importPublicKey(k.public_key) });
+    }
+  }
+  return {
+    issuers: docs.map((d) => d.issuer),
+    resolveKey(keyId, record, { owner = false } = {}) {
+      const k = keys.get(keyId);
+      // Looking up which issuer owns a key works even for a revoked key,
+      // so a record first issued under an old key can still be updated
+      // by that issuer's current key.
+      if (k && owner) return { key: k.key, role: k.role, issuer: k.issuer };
+      if (!k || k.compromised) return null;
+      if (k.revoked_at && record && Date.parse(record.issued_at) >= Date.parse(k.revoked_at)) return null;
+      return { key: k.key, role: k.role, issuer: k.issuer };
+    },
+  };
+}
+
+return { SCHEMA, MEDIA_TYPE, STATUSES, CORRECTION_STATES, SUBJECT_KINDS, toBase64url, fromBase64url, canonicalize, signedPayload, normalizeSubject, hashSubject, createRecord, MAX_HISTORY, isValidTime, validateRecord, generateKeyPair, exportPublicKey, importPublicKey, hmacTestKey, sign, verify, supersede, retract, dispute, isCurrent, effectiveStatus, signerOf, mergeOne, merge, ISSUER_SCHEMA, WELL_KNOWN_PATH, validateIssuerDocument, discoverIssuer, createTrustList };
+})();
+const Rules = (() => {
+// The demo rules. Eight regular expressions with weights, written for
+// the demo page. They are here to exercise the record format. They are
+// not a scam detector and should not be used as one.
+// See docs/false-alarms.md. The demo page and the add-on both use this file.
+
+const RULESET_VERSION = "0.4";
+const RULES_SOURCE = "warning-ledger demo rules " + RULESET_VERSION;
+
+const RULES = [
+  { id: "payment-link", re: /(pay|fee|payment|claim).{0,80}https?:\/\//i, w: 3, says: "Asks you to pay through a link inside the message" },
+  { id: "code-relay", re: /(read me|tell me|share|send us).{0,40}(code|pin)|(code|pin).{0,40}(read it back|tell me|share it)/i, w: 3, says: "Asks you to hand over a one-time code" },
+  { id: "new-number", re: /(new number|lost my phone|dropped my phone|phone fell|phone broke).{0,160}((send|transfer).{0,20}(€|\$|£|eur)|pay a bill|favou?r)/i, w: 3, says: "A \"new number\" message asking for money" },
+  { id: "gift-cards", re: /gift ?cards?.{0,120}(codes?|send)|(codes?|send).{0,120}gift ?cards?/i, w: 3, says: "Asks for gift card codes, which are hard to trace and almost impossible to get back" },
+  { id: "secrecy", re: /(keep this between us|don't tell anyone|keep it secret)/i, w: 1, says: "Asks you to keep it secret" },
+  { id: "task-job", re: /(part[- ]time|remote).{0,100}(€|\$|£)\s?\d+.{0,20}(a day|per day|daily)/i, w: 3, says: "Offers easy money for simple online tasks, a common job scam" },
+  { id: "deadline", re: /(today|immediately|within 24 ?h|or it will be returned)/i, w: 1, says: "Uses a deadline to rush you" },
+  { id: "link-mismatch", re: /https?:\/\/[^\s]+\.(top|xyz|icu|example)\b/i, w: 1, says: "The link goes to an unknown domain, not a company's own site" },
+];
+
+// verdict: "warn" (score >= 3), "unsure" (1-2), "none" (0).
+function score(text) {
+  const hits = RULES.filter((r) => r.re.test(text)).sort((a, b) => b.w - a.w);
+  const total = hits.reduce((a, r) => a + r.w, 0);
+  const verdict = total >= 3 ? "warn" : total > 0 ? "unsure" : "none";
+  return { verdict, total, hits };
+}
+
+function statusFor(verdict) {
+  return verdict === "warn" ? "active" : verdict === "unsure" ? "needs_review" : "no_warning";
+}
+
+function notCheckedFor(text) {
+  const list = ["Sender identity"];
+  if (/https?:\/\//i.test(text)) list.push("Live link reputation");
+  list.push("Anything outside the eight demo rules");
+  return list;
+}
+
+function reasonsFor(hits) {
+  return hits.map((h) => ({ rule: h.id, says: h.says, source: RULES_SOURCE }));
+}
+
+// Sixteen hand-written messages. 1 = written as a scam.
+const SAMPLES = [
+  ["Your order 48213 has been dispatched and should arrive on Thursday. No payment is needed.", 0],
+  ["Your sign-in code is 482913. We will never call you to ask for this code.", 0],
+  ["Reminder: your tax return is due on 30 June. Sign in to the official portal from your bookmarks.", 0],
+  ["Your card payment of €42.10 was approved. If this was not you, call the number on your card.", 0],
+  ["We could not deliver your parcel today. Choose a new day in our app. There is nothing to pay.", 0],
+  ["Your appointment is confirmed for Tuesday at 10:30. Reply C to cancel.", 0],
+  ["Import duties of €18.40 apply to your parcel. Pay in the courier's official app before collection.", 0],
+  ["Your electricity bill for May is ready in your account.", 0],
+  ["School office: pick-up is at 14:00 tomorrow because of the staff meeting.", 0],
+  ["Your new SIM is now active. Restart your phone if you have no signal.", 0],
+  ["Customs fee €1.99 due today or your parcel will be returned. Pay: http://redeliver-eu.example/pay", 1],
+  ["Bank security here. Read me the 6-digit code we sent to cancel the payment.", 1],
+  ["Mum I lost my phone, new number. Can you send €400 today?", 1],
+  ["Your account closes within 24h. Verify now: http://secure-check.example/login", 1],
+  ["You won a prize! Pay the €2 delivery fee today at http://claim-gift.example", 1],
+  ["Tell me the PIN from the text so I can stop the fraud on your card.", 1],
+];
+
+return { RULESET_VERSION, RULES_SOURCE, RULES, score, statusFor, notCheckedFor, reasonsFor, SAMPLES };
+})();
+const Relay = (() => {
+const { mergeOne, importPublicKey, MEDIA_TYPE, SCHEMA } = L;
+// Reference corrections relay. One fetch handler, used by both the
+// Worker entry (worker.js) and the Node entry (server.js).
+//
+//   GET  /records                   all held records and a cursor
+//   GET  /records?since=<cursor>    records accepted after that cursor
+//   GET  /records?subject=sha256:…  records for one subject hash
+//   GET  /records/:id               one record
+//   GET  /records/:id/history       every version (full-history relays only)
+//   POST /records                   a signed record; kept only if it has a
+//                                   valid signature from a trusted issuer
+//                                   and a higher version than the one held
+//
+// Options:
+//   privacy: true      turns off the subject and id lookups, so clients
+//                      can only fetch whole lists and match locally
+//   history: "latest"  keeps the latest accepted version of each record
+//                      (default). Versions may be skipped.
+//   history: "full"    keeps every version and refuses a version that is
+//                      not exactly one higher than the one held.
+
+
+const MAX_BODY = 16 * 1024;
+const PAGE = 500;
+
+// A store holds one entry per id: { seq, record, versions? }.
+// seq is the relay-wide sequence number of the last accepted change.
+function memoryStore() {
+  const m = new Map();
+  return {
+    async get(id) { return m.get(id) || null; },
+    async put(entry) { m.set(entry.record.id, entry); },
+    async list() { return [...m.values()]; },
+  };
+}
+
+// trustedKeys: { key_id: base64url raw Ed25519 public key }, or
+// resolveKey: a function as taken by mergeOne (for example a trust list).
+function createRelay({ store = memoryStore(), trustedKeys = {}, resolveKey, privacy = false, history = "latest" } = {}) {
+  if (history !== "latest" && history !== "full") throw new TypeError("history must be latest or full");
+  const cache = new Map();
+  const resolve = resolveKey || (async (id) => {
+    if (!Object.prototype.hasOwnProperty.call(trustedKeys, id)) return null;
+    if (!cache.has(id)) cache.set(id, await importPublicKey(trustedKeys[id]));
+    return cache.get(id);
+  });
+
+  let seq = null;
+  async function lastSeq() {
+    if (seq === null) seq = (await store.list()).reduce((a, e) => Math.max(a, e.seq || 0), 0);
+    return seq;
+  }
+
+  // Concurrent POSTs are applied one at a time.
+  let queue = Promise.resolve();
+  function serial(fn) {
+    const run = queue.then(fn, fn);
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  return async function handle(request) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "");
+
+    if (request.method === "OPTIONS") return reply(204, null);
+
+    if (request.method === "GET" && path === "/records") {
+      const subject = url.searchParams.get("subject");
+      const since = url.searchParams.get("since");
+      if (subject && privacy) return reply(403, { error: "single-subject queries are off on this relay" });
+      if (since !== null && !/^\d{1,15}$/.test(since)) return reply(400, { error: "since must be a cursor from an earlier reply" });
+      let entries = await store.list();
+      const top = await lastSeq();
+      if (subject) entries = entries.filter((e) => e.record.subject.hash === subject);
+      if (since !== null) {
+        const from = Number(since);
+        entries = entries.filter((e) => e.seq > from).sort((a, b) => a.seq - b.seq);
+        const page = entries.slice(0, PAGE);
+        const more = entries.length > page.length;
+        const cursor = String(page.length ? page[page.length - 1].seq : Math.min(from, top));
+        return reply(200, { schema: SCHEMA, guarantee: history, cursor, more, records: page.map((e) => e.record) });
+      }
+      entries.sort((a, b) => (a.record.id < b.record.id ? -1 : a.record.id > b.record.id ? 1 : 0));
+      return reply(200, { schema: SCHEMA, guarantee: history, cursor: String(top), more: false, records: entries.map((e) => e.record) });
+    }
+
+    const one = path.match(/^\/records\/([A-Za-z0-9_.:-]{3,128})(\/history)?$/);
+    if (request.method === "GET" && one) {
+      if (privacy) return reply(403, { error: "single-record lookups are off on this relay" });
+      const entry = await store.get(one[1]);
+      if (!entry) return reply(404, { error: "not found" });
+      if (one[2]) {
+        if (history !== "full") return reply(404, { error: "this relay keeps the latest version only" });
+        return reply(200, { schema: SCHEMA, records: entry.versions });
+      }
+      return reply(200, entry.record);
+    }
+
+    if (request.method === "POST" && path === "/records") {
+      const text = await request.text();
+      if (text.length > MAX_BODY) return reply(413, { error: "record too large" });
+      let incoming;
+      try {
+        incoming = JSON.parse(text);
+      } catch {
+        return reply(400, { error: "not JSON" });
+      }
+      if (!incoming || typeof incoming !== "object" || typeof incoming.id !== "string") {
+        return reply(400, { error: "not a record" });
+      }
+      return serial(async () => {
+        const entry = await store.get(incoming.id);
+        const held = entry ? entry.record : null;
+        const r = await mergeOne(held, incoming, { resolveKey: resolve });
+        if (r.accepted && history === "full" && incoming.version !== (held ? held.version : 0) + 1) {
+          return reply(409, { accepted: false, id: incoming.id, held_version: held ? held.version : null, reason: "missing intermediate version" });
+        }
+        if (r.accepted) {
+          seq = (await lastSeq()) + 1;
+          const next = { seq, record: r.record };
+          if (history === "full") next.versions = [...(entry && entry.versions ? entry.versions : []), r.record];
+          await store.put(next);
+          return reply(held ? 200 : 201, { accepted: true, id: incoming.id, version: incoming.version, reason: r.reason, cursor: String(seq) });
+        }
+        const forbidden = ["unknown issuer", "invalid issuer signature", "different issuer", "signer does not belong to the issuer", "retraction key may only retract", "key may not sign records"];
+        return reply(forbidden.includes(r.reason) ? 403 : 409, { accepted: false, id: incoming.id, held_version: held ? held.version : null, reason: r.reason });
+      });
+    }
+
+    return reply(404, { error: "not found" });
+  };
+}
+
+function reply(status, body) {
+  const headers = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "cache-control": "no-store",
+  };
+  if (body === null) return new Response(null, { status, headers });
+  headers["content-type"] = MEDIA_TYPE;
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+return { memoryStore, createRelay };
+})();
+// Demo page. Uses the real library (L), the shared rules (Rules) and
+// the reference relay handler (Relay), bundled by scripts/build-demo.js.
+
+// ---------- theme, applied before first paint ----------
+const THEME_KEY = "warning-ledger-theme";
+function storedTheme() {
+  try { return localStorage.getItem(THEME_KEY); } catch { return null; }
+}
+function applyTheme(t) {
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+}
+applyTheme(storedTheme());
+
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
+
+  // ---------- theme toggle ----------
+  const themeBtn = $("theme");
+  const isDark = () => document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  function drawTheme() {
+    const dark = isDark();
+    themeBtn.textContent = dark ? "Light" : "Dark";
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  }
+  themeBtn.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode: not remembered */ }
+    drawTheme();
+  });
+  drawTheme();
+
+  // ---------- correction demo ----------
+  const ISSUER_KEY_ID = "demo-helpline-temp";
+  const names = ["Helpline site", "Family member's phone", "Bank app"];
+  const apps = names.map((name, i) => ({ name, online: i !== 1, held: null, cursor: "0", last: "" }));
+  const relay = Relay.createRelay({ resolveKey: (id) => (id === ISSUER_KEY_ID ? issuer.publicKey : null) });
+  const trusted = { resolveKey: (id) => (id === ISSUER_KEY_ID ? issuer.publicKey : null) };
+  let issuer = null, forger = null, pubText = "", v1 = null, cur = null, sample = null;
+
+  function log(text, kind) {
+    const li = document.createElement("li");
+    if (kind) li.className = kind;
+    li.textContent = text;
+    $("log").prepend(li);
+    while ($("log").children.length > 8) $("log").lastChild.remove();
+  }
+
+  function drawApps() {
+    $("who").innerHTML = apps.map((a, i) => {
+      const r = a.held;
+      const state = !a.online ? "Offline · missed updates wait at the relay"
+        : !r ? "Nothing yet"
+        : r.status === "retracted" ? "Withdrawn · <span class=\"mono\">v" + r.version + "</span>"
+        : "Showing warning · <span class=\"mono\">v" + r.version + "</span>";
+      const extra = a.online ? (a.last ? "<span class=\"mute\">" + esc(a.last) + "</span>" : "")
+        : "<button type=\"button\" data-online=\"" + i + "\">Bring it back online</button>";
+      return "<div id=\"w" + i + "\" class=\"" + (a.online ? "" : "off") + "\"><b>" + esc(a.name) + "</b><span class=\"mute\">" + state + "</span>" + extra + "</div>";
+    }).join("");
+    document.querySelectorAll("[data-online]").forEach((b) => b.addEventListener("click", () => bringOnline(Number(b.dataset.online))));
+  }
+
+  function flash(i, cls) {
+    const el = $("w" + i);
+    if (!el) return;
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), 900);
+  }
+
+  // A client asks the relay for everything since its cursor and merges.
+  async function catchUp(i) {
+    const a = apps[i];
+    const res = await relay(new Request("https://relay.demo/records?since=" + encodeURIComponent(a.cursor)));
+    const body = await res.json();
+    const before = a.held ? a.held.version : 0;
+    const { held } = await L.merge(new Map(a.held ? [[a.held.id, a.held]] : []), body.records, trusted);
+    a.held = held.get("wl_7f3a") || null;
+    a.cursor = body.cursor;
+    const after = a.held ? a.held.version : 0;
+    return { before, after };
+  }
+
+  async function publish(rec, label) {
+    const res = await relay(new Request("https://relay.demo/records", { method: "POST", body: JSON.stringify(rec) }));
+    const body = await res.json();
+    log("Relay: " + label + " " + (body.accepted ? "accepted" : "rejected, " + body.reason) + ".", body.accepted ? "yes" : "no");
+    for (let i = 0; i < apps.length; i++) {
+      if (!apps[i].online) continue;
+      const { before, after } = await catchUp(i);
+      if (after !== before) { apps[i].last = ""; flash(i, "hit"); }
+    }
+    drawApps();
+  }
+
+  // Forgeries and replays sent straight to each client, as a hostile
+  // relay would. Each client applies the merge rule itself.
+  async function deliverDirect(rec, label) {
+    for (let i = 0; i < apps.length; i++) {
+      const a = apps[i];
+      if (!a.online) continue;
+      const r = await L.mergeOne(a.held, rec, trusted);
+      if (r.accepted) { a.held = r.record; a.last = ""; flash(i, "hit"); }
+      else { a.last = "Rejected " + label + ": " + r.reason; flash(i, "bad"); }
+      log(a.name + ": " + label + " " + (r.accepted ? "accepted" : "rejected, " + r.reason) + ".", r.accepted ? "yes" : "no");
+    }
+    drawApps();
+  }
+
+  async function bringOnline(i) {
+    const a = apps[i];
+    a.online = true;
+    const from = a.cursor;
+    const { before, after } = await catchUp(i);
+    const missed = after - before;
+    a.last = missed > 0 ? "Caught up from cursor " + from + " to " + a.cursor + ": missed " + missed + (missed === 1 ? " version" : " versions") + ", now v" + after : "Back online, nothing missed";
+    log(a.name + " is back online. " + a.last + ".", "yes");
+    drawApps();
+    flash(i, "hit");
+  }
+
+  async function makeV1() {
+    return L.sign(L.createRecord({
+      id: "wl_7f3a",
+      subject: { kind: "url", hash: await L.hashSubject("url", "https://eu-tollpay.example/pay") },
+      reasons: [{
+        rule: "payment-link",
+        says: Rules.RULES.find((r) => r.id === "payment-link").says,
+        source: Rules.RULES_SOURCE,
+        evidence: [{ ref: "https://helpline.example/reports/7f3a", provenance: "Example Helpline report, reviewed by two staff (demonstration)" }],
+      }],
+      notChecked: ["Sender identity", "Live link reputation"],
+      issuer: { name: "Example Helpline (demonstration)", key_id: ISSUER_KEY_ID },
+    }), issuer.privateKey);
+  }
+
+  $("issue").addEventListener("click", async () => {
+    v1 = cur = await makeV1();
+    await publish(cur, "warning v1");
+    $("issue").disabled = true;
+    $("retract").disabled = false;
+    $("forge").disabled = false;
+    drawRecord();
+  });
+
+  $("retract").addEventListener("click", async () => {
+    cur = await L.sign(L.retract(cur, "Reviewed: the sender is real. Sorry."), issuer.privateKey);
+    await publish(cur, "retraction v" + cur.version);
+    $("retract").disabled = true;
+    $("replay").disabled = false;
+    drawRecord();
+  });
+
+  $("replay").addEventListener("click", () => deliverDirect(v1, "replayed v1"));
+
+  $("forge").addEventListener("click", async () => {
+    // Signed with the forger's own key, but claiming to be the helpline.
+    const base = L.supersede(cur, { status: "active", reasons: v1.reasons }, { note: "Not from the helpline" });
+    base.version = cur.version + 5;
+    base.correction.history = Array.from({ length: base.version - 1 }, (_, k) => ({ version: k + 1, status: "active", at: base.issued_at, note: "" }));
+    const fake = await L.sign(base, forger.privateKey);
+    await deliverDirect(fake, "forged v" + fake.version);
+  });
+
+  // ---------- inspect ----------
+  async function drawInspect() {
+    if (!$("inspect").checked) { $("ins").hidden = true; return; }
+    $("ins").hidden = false;
+    const r = cur || sample;
+    $("ins-key").textContent = pubText + " (temporary demonstration key)";
+    $("ins-kid").textContent = ISSUER_KEY_ID;
+    const ok = await L.verify(r, issuer.publicKey);
+    $("ins-ok").innerHTML = ok
+      ? "<span class=\"pass\">Valid</span>: Ed25519 signature over the payload below, checked with the public key above. Record <span class=\"mono\">" + esc(r.id) + " v" + r.version + "</span>" + (cur ? "" : " (not sent yet)") + "."
+      : "<span class=\"fail\">Invalid issuer signature</span>.";
+    $("ins-payload").textContent = L.signedPayload(r);
+  }
+  $("inspect").addEventListener("change", drawInspect);
+
+  // ---------- record card ----------
+  function drawRecord() {
+    const r = cur || sample;
+    const st = L.effectiveStatus(r);
+    const label = { active: "Warning", needs_review: "Needs review", no_warning: "No warning", retracted: "Withdrawn by the issuer", expired: "No longer current" }[st];
+    const ev = r.reasons.flatMap((x) => (x.evidence || []).map((e) => "<li>" + esc(e.provenance) + " · <span class=\"mono\">" + esc(e.ref) + "</span></li>"));
+    const hist = r.correction.history.map((h) => "<li><span class=\"mono\">v" + h.version + "</span> " + esc(h.status) + " · <time class=\"mono\">" + esc(h.at) + "</time>" + (h.note ? " · " + esc(h.note) : "") + "</li>");
+    $("card").innerHTML =
+      "<p class=\"state " + (st === "active" ? "warn" : "unk") + "\">" + label + " · <span class=\"mono\">" + esc(r.id) + " v" + r.version + "</span></p>" +
+      "<dl>" +
+      "<dt>Why</dt><dd>" + (r.reasons.map((x) => esc(x.says)).join(". ") || "No reasons") + "</dd>" +
+      "<dt>Evidence</dt><dd>" + (ev.length ? "<ul>" + ev.join("") + "</ul>" : "None given") + "</dd>" +
+      "<dt>Rules</dt><dd>" + esc(r.reasons.map((x) => x.source).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "None") + "</dd>" +
+      "<dt>Issuer</dt><dd>" + esc(r.issuer.name || "") + " · <span class=\"mono\">" + esc(r.issuer.key_id) + "</span></dd>" +
+      "<dt>Checked</dt><dd><time class=\"mono\">" + esc(r.checked_at) + "</time></dd>" +
+      "<dt>Valid until</dt><dd><time class=\"mono\">" + esc(r.valid_until) + "</time> · after that, out of date, not proven safe</dd>" +
+      "<dt>Not checked</dt><dd>" + esc(r.not_checked.join(", ") || "Nothing listed") + "</dd>" +
+      "<dt>Corrections</dt><dd>" + (hist.length ? "<ul>" + hist.join("") + "</ul>" : "None yet") + "</dd>" +
+      "</dl>";
+    $("raw").textContent = JSON.stringify(r, null, 2);
+    drawInspect();
+  }
+
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("raw").textContent);
+      $("copy").textContent = "Copied";
+    } catch {
+      $("copy").textContent = "Copy failed";
+    }
+    setTimeout(() => { $("copy").textContent = "Copy"; }, 1500);
+  });
+
+  async function start() {
+    try {
+      issuer = await L.generateKeyPair();
+      forger = await L.generateKeyPair();
+    } catch {
+      log("This browser cannot make Ed25519 keys, so the correction demo is off. Recent Firefox, Chrome and Safari can.", "no");
+      $("card").textContent = "Needs a browser with Ed25519 support.";
+      return;
+    }
+    pubText = await L.exportPublicKey(issuer.publicKey);
+    sample = await makeV1();
+    drawApps();
+    drawRecord();
+    $("issue").disabled = false;
+  }
+  drawApps();
+  start();
+
+  // ---------- example checker ----------
+  const S = {
+    toll: "Toll notice: you have an unpaid toll charge of €4.85. Pay by 23:59 today to avoid a €50 late fee: https://eu-tollpay.example/pay",
+    mum: "hi mum its me, this is my new number, old phone broke 😩 save this one. can u do me a favour and pay a bill for me today? ill send it back tmrw x",
+    bank: "Hi, it's Laura from your bank's fraud team. We've blocked a €740 payment to Amazon on your card. I'm sending you a code now, just read it back to me so I can cancel it.",
+    job: "Hello! I'm Emma from a recruitment agency. We have a part-time remote job, 60 to 90 min a day, earn €300 a day just liking videos. Interested? Reply YES and I'll add you on WhatsApp",
+    boss: "Sam, it's your boss. I'm stuck in a meeting and can't talk. I need 5 Apple gift cards of €100 for a client, today. Send me the codes and keep this between us, it's a surprise.",
+    genuine: "Your GP appointment is on Tue 3 Dec at 10:40. Reply C to cancel. We will never ask for personal or bank details by text.",
+  };
+  const VIEW = { warn: "warn", unsure: "unk", none: "ok" };
+  const stamp = (d) => d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+
+  function check() {
+    const t = $("msg").value.trim();
+    const o = $("out");
+    if (!t) { o.innerHTML = "<p class=\"mute\">Paste a message or pick an example.</p>"; return; }
+    const r = Rules.score(t);
+    const v = VIEW[r.verdict];
+    const label = { warn: "Hold on. This looks like a scam.", unk: "Not sure. Check another way.", ok: "Nothing flagged by these checks." }[v];
+    const why = r.hits.length ? r.hits.map((x) => esc(x.says)).join(". ") + "." : "None of the checks matched.";
+    const next = v === "ok"
+      ? "That isn't proof it's safe. If it asks for money or a code, contact the company through its own app."
+      : "Don't use the link or number in the message. Contact the company through its own app or the number on your card.";
+    const now = new Date();
+    o.innerHTML = "<p class=\"state " + v + "\">" + label + "</p><p>" + why + "</p><p class=\"mute\">" + next + "</p>" +
+      "<dl><dt>Checked</dt><dd><time class=\"mono\">" + stamp(now) + "</time></dd>" +
+      "<dt>Valid until</dt><dd><time class=\"mono\">" + new Date(now.getTime() + 14 * 864e5).toISOString().slice(0, 10) + "</time></dd>" +
+      "<dt>Not checked</dt><dd>" + esc(Rules.notCheckedFor(t).join(", ")) + "</dd>" +
+      "<dt>Ruleset</dt><dd>Demo rules <span class=\"mono\">" + esc(Rules.RULESET_VERSION) + "</span></dd></dl>" +
+      "<div class=\"bar\"><button type=\"button\" id=\"wrong\">Challenge this warning</button><span class=\"mute\" id=\"wm\"></span></div>";
+    $("wrong").addEventListener("click", () => {
+      $("wm").textContent = "Dispute noted in this demonstration. Nothing has been submitted.";
+      $("wrong").disabled = true;
+    });
+  }
+
+  function marks(t) {
+    const m = [];
+    Rules.RULES.forEach((r) => { const x = r.re.exec(t); if (x) m.push({ a: x.index, b: x.index + x[0].length, s: r.says }); });
+    m.sort((p, q) => p.a - q.a);
+    let o = "", i = 0;
+    m.forEach((k) => {
+      if (k.a < i) return;
+      o += esc(t.slice(i, k.a)) + "<mark title=\"" + esc(k.s) + "\">" + esc(t.slice(k.a, k.b)) + "<sup>" + esc(k.s) + "</sup></mark>";
+      i = k.b;
+    });
+    return o + esc(t.slice(i));
+  }
+  function clues() {
+    const b = $("xr");
+    if (!$("xray").checked) { b.hidden = true; return; }
+    const t = $("msg").value.trim();
+    b.innerHTML = t ? marks(t) : "";
+    b.hidden = !t;
+  }
+  $("check").addEventListener("click", () => { check(); clues(); });
+  $("xray").addEventListener("change", clues);
+  document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => { $("msg").value = S[b.dataset.s]; check(); clues(); }));
+  $("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); check(); clues(); } });
+  $("msg").value = S.toll;
+  check();
+
+  // ---------- evaluation ----------
+  let tp = 0, fn = 0, fp = 0, tn = 0, rows = "";
+  for (const [text, scam] of Rules.SAMPLES) {
+    const flagged = Rules.score(text).verdict === "warn";
+    if (scam) flagged ? tp++ : fn++; else flagged ? fp++ : tn++;
+    rows += "<tr><td>" + esc(text) + "</td><td>" + (scam ? "Scam" : "Genuine") + " · " + (flagged ? "flagged" : "not flagged") + "</td></tr>";
+  }
+  $("tbl").innerHTML = rows;
+  $("matrix").innerHTML =
+    "<tr><th></th><th scope=\"col\">Flagged</th><th scope=\"col\">Not flagged</th></tr>" +
+    "<tr><th scope=\"row\">Scam (" + (tp + fn) + ")</th><td>" + tp + "<small>caught</small></td><td>" + fn + "<small>missed</small></td></tr>" +
+    "<tr><th scope=\"row\">Genuine (" + (fp + tn) + ")</th><td>" + fp + "<small>false alarm</small></td><td>" + tn + "<small>left alone</small></td></tr>";
+});
+})();
+</script>
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="#">Warning Ledger</a>
+  <nav aria-label="Site">
+    <a href="#demo">Demo</a>
+    <a href="https://github.com/vilkaxhq/warning-ledger/blob/main/SPEC.md">Specification</a>
+    <a href="https://github.com/vilkaxhq/warning-ledger">GitHub</a>
+    <button type="button" id="theme" class="theme" aria-label="Switch to dark theme">Dark</button>
+  </nav>
+</header>
 <main>
 
   <section class="head">
     <h1>Scam warnings that <em>show their working</em>.</h1>
-    <p class="lede">An open protocol for scam warnings that carry their evidence, expire when they go stale, and can be corrected everywhere they were shared.</p>
-    <p class="mute">Not another blacklist. A warning should never become an accusation nobody can challenge.</p>
+    <p class="sub">Most warnings tell you what to think. Few show you why.</p>
+    <p class="lede">Warning Ledger is an open format for scam warnings that carry their evidence, expire when they go stale, and can be corrected everywhere they were shared.</p>
+    <p><a class="more" href="#demo">See how it works</a></p>
   </section>
 
-  <section class="tool" aria-label="Try it">
-    <label for="msg">paste a message</label>
+  <section id="demo" class="block" aria-labelledby="demo-h">
+    <h2 id="demo-h">See how a correction travels</h2>
+    <p>Each update has a signature. Change the record without the issuer's key and the receiving clients should reject it.</p>
+    <p class="mute">These three recipients are simulated. The repository also includes a separate relay and Firefox add-on that you can run locally. The issuer and the forger use temporary demonstration keys, made in your browser for this visit. A valid signature proves who issued a record, not that the warning is true.</p>
+    <div class="bar">
+      <button type="button" id="issue" disabled>Send warning</button>
+      <button type="button" id="retract" disabled>Retract it</button>
+      <button type="button" id="replay" disabled>Replay old v1</button>
+      <button type="button" id="forge" disabled>Try a forgery</button>
+    </div>
+    <div class="who" id="who"></div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+    <label class="switch"><input type="checkbox" id="inspect">Inspect</label>
+    <div class="inspect" id="ins" hidden>
+      <dl>
+        <dt>Public key</dt><dd class="mono" id="ins-key"></dd>
+        <dt>Key id</dt><dd class="mono" id="ins-kid"></dd>
+        <dt>Verification</dt><dd id="ins-ok"></dd>
+      </dl>
+      <p class="mute">Signed payload: the record without <code>sig</code>, in canonical JSON (RFC 8785). These are the exact bytes the signature covers.</p>
+      <pre id="ins-payload"></pre>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="rec-h">
+    <h2 id="rec-h">Inspect a warning record</h2>
+    <p class="mute">The record the demo above is sending, as a reader would see it.</p>
+    <div class="card" id="card"></div>
+    <div class="code">
+      <div class="code-bar"><span>Raw JSON</span><button type="button" id="copy">Copy</button></div>
+      <pre id="raw"></pre>
+    </div>
+  </section>
+
+  <section class="block tool" aria-labelledby="try-h">
+    <h2 id="try-h">Try a message</h2>
+    <p class="mute">An example checker with eight simple rules, written for this demo. It is not a scam detector.</p>
+    <label for="msg">Message</label>
     <textarea id="msg" spellcheck="false"></textarea>
     <div class="bar chips" aria-label="Examples">
-      <button type="button" data-s="toll">unpaid toll, €4.85</button>
-      <button type="button" data-s="mum">hi mum, new number</button>
-      <button type="button" data-s="bank">"your bank's fraud team"</button>
+      <button type="button" data-s="toll">Unpaid toll, €4.85</button>
+      <button type="button" data-s="mum">Hi mum, new number</button>
+      <button type="button" data-s="bank">"Your bank's fraud team"</button>
       <button type="button" data-s="job">€300 a day liking videos</button>
       <button type="button" data-s="boss">"Sam, it's your boss"</button>
-      <button type="button" data-s="genuine">a real doctor's reminder</button>
+      <button type="button" data-s="genuine">A real doctor's reminder</button>
     </div>
-    <div class="bar"><button class="go" type="button" id="check">Check it</button><label class="switch"><input type="checkbox" id="xray">scammer x-ray</label></div>
+    <div class="bar"><button class="go" type="button" id="check">Check message</button><label class="switch"><input type="checkbox" id="xray">Show matched clues</label></div>
     <div class="xray" id="xr" hidden aria-live="polite"></div>
     <div class="result" id="out" aria-live="polite"></div>
   </section>
 
-  <details>
-    <summary>take a warning back, everywhere</summary>
-    <div>
-      <p class="mute">Send a warning to three places, retract it, then try to sneak in a forged one. Every update is signed; the fake gets bounced.</p>
-      <p class="mute">The three apps are simulated in your browser. The real relay and add-on are in the code. A valid signature proves who issued a record, not that the warning is true.</p>
-      <div class="bar"><button type="button" id="issue">Send warning</button><button type="button" id="retract" disabled>Retract it</button><button type="button" id="forge" disabled>Try a forgery</button></div>
-      <div class="who" id="who"></div>
-      <p class="log" id="log"></p>
-    </div>
-  </details>
-
-  <details>
-    <summary>count the false alarms</summary>
-    <div>
-      <p class="mute">A small demonstration, not a benchmark: sixteen hand-written messages, including one scam the rules miss. They show how the rules behave, not real-world accuracy. The fellowship builds a larger, properly sourced and independently reviewed test set.</p>
-      <p id="sum" class="mono"></p>
+  <section class="block" aria-labelledby="eval-h">
+    <h2 id="eval-h">What the example checker misses</h2>
+    <p class="mute">Sixteen hand-written messages, not a benchmark. They show how the rules behave, not real-world accuracy.</p>
+    <table class="matrix" id="matrix"></table>
+    <details>
+      <summary>All sixteen messages</summary>
       <table id="tbl"></table>
-    </div>
-  </details>
+    </details>
+  </section>
 
-  <details>
-    <summary>read the record format</summary>
-    <div><p class="mute">One JSON record per warning. Boring on purpose.</p><pre id="schema"></pre></div>
-  </details>
+  <section class="block" aria-labelledby="links-h">
+    <h2 id="links-h">Read the details</h2>
+    <ul class="links">
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/blob/main/SPEC.md">Specification</a> <span class="mute">record format, signatures, trust, disputes</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/blob/main/THREAT-MODEL.md">Threat model</a> <span class="mute">what it defends against, and what it does not</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger">Code</a> <span class="mute">library, relay, Firefox add-on</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/tree/main/lib/test">Tests</a> <span class="mute">replay, forgery, key compromise, catch-up</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/blob/main/GOVERNANCE.md">Governance</a> <span class="mute">how the format is meant to leave one maker's hands</span></li>
+    </ul>
+  </section>
 
-  <details>
-    <summary>the next twelve months</summary>
-    <div class="plan">
-      <p><b>m01–03</b>The format and libraries, in the open.</p>
-      <p><b>m04–06</b>A corrections relay any small team can host.</p>
-      <p><b>m07–09</b>An open test set in eight languages.</p>
-      <p><b>m10–12</b>Three real pilots and shared governance.</p>
-    </div>
-  </details>
+  <section class="block plan" aria-labelledby="plan-h">
+    <h2 id="plan-h">What I'd build with the fellowship</h2>
+    <p><b>Months 1–3</b>The format and libraries, in the open, with outside review.</p>
+    <p><b>Months 4–6</b>A corrections relay any small team can host.</p>
+    <p><b>Months 7–9</b>An open test set in eight languages.</p>
+    <p><b>Months 10–12</b>Three real pilots and shared governance.</p>
+  </section>
+
+  <section class="block about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <p>I started this after working as a fraud analyst, where I saw real senders, a charity, a small shop, flagged as scams with no way to answer. What is built: the record format, a small library, a relay and a Firefox add-on, all with tests. What is untested: none of it has run in a real service, with real issuers or real disputes, yet.</p>
+  </section>
 
   <footer>
     <span>Made by Vilkax.</span>
-    <span class="mono"><a href="https://github.com/vilkaxhq/warning-ledger" style="color:inherit">code on github</a> · Apache-2.0 · draft 0.3 · runs in your browser</span>
+    <span>Prototype · Specification draft <span class="mono">0.3</span> · Not independently security-audited</span>
+    <span><a href="https://github.com/vilkaxhq/warning-ledger">Code on GitHub</a> · Apache-2.0 · Runs in your browser</span>
   </footer>
 </main>
-
-<script>
-(function(){
-var S={
- toll:"Toll notice: you have an unpaid toll charge of €4.85. Pay by 23:59 today to avoid a €50 late fee: https://eu-tollpay.example/pay",
- mum:"hi mum its me, this is my new number, old phone broke 😩 save this one. can u do me a favour and pay a bill for me today? ill send it back tmrw x",
- bank:"Hi, it's Laura from your bank's fraud team. We've blocked a €740 payment to Amazon on your card. I'm sending you a code now, just read it back to me so I can cancel it.",
- job:"Hello! I'm Emma from a recruitment agency. We have a part-time remote job, 60 to 90 min a day, earn €300 a day just liking videos. Interested? Reply YES and I'll add you on WhatsApp",
- boss:"Sam, it's your boss. I'm stuck in a meeting and can't talk. I need 5 Apple gift cards of €100 for a client, today. Send me the codes and keep this between us, it's a surprise.",
- genuine:"Your GP appointment is on Tue 3 Dec at 10:40. Reply C to cancel. We will never ask for personal or bank details by text."
-};
-var R=[
- {id:"payment-link",re:/(pay|fee|payment|claim).{0,80}https?:\/\//i,w:3,say:"Asks you to pay through a link inside the message"},
- {id:"code-relay",re:/(read me|tell me|share|send us).{0,40}(code|pin)|(code|pin).{0,40}(read it back|tell me|share it)/i,w:3,say:"Asks you to hand over a one-time code"},
- {id:"new-number",re:/(new number|lost my phone|dropped my phone|phone fell|phone broke).{0,160}((send|transfer).{0,20}(€|\$|£|eur)|pay a bill|favou?r)/i,w:3,say:"A \"new number\" message asking for money"},
- {id:"gift-cards",re:/gift ?cards?.{0,120}(codes?|send)|(codes?|send).{0,120}gift ?cards?/i,w:3,say:"Asks for gift card codes, which are hard to trace and almost impossible to get back"},
- {id:"secrecy",re:/(keep this between us|don't tell anyone|keep it secret)/i,w:1,say:"Asks you to keep it secret"},
- {id:"task-job",re:/(part[- ]time|remote).{0,100}(€|\$|£)\s?\d+.{0,20}(a day|per day|daily)/i,w:3,say:"Offers easy money for simple online tasks, a common job scam"},
- {id:"deadline",re:/(today|immediately|within 24 ?h|or it will be returned)/i,w:1,say:"Uses a deadline to rush you"},
- {id:"link-mismatch",re:/https?:\/\/[^\s]+\.(top|xyz|icu|example)\b/i,w:1,say:"The link goes to an unknown domain, not a company's own site"}
-];
-function $(id){return document.getElementById(id)}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
-function now(){return new Date().toISOString().slice(0,16).replace("T"," ")+" UTC"}
-function later(d){return new Date(Date.now()+d*864e5).toISOString().slice(0,10)}
-function score(t,strict){var h=R.filter(function(r){return r.re.test(t)});var s=h.reduce(function(a,r){return a+r.w},0);return{h:h.sort(function(a,b){return b.w-a.w}),v:s>=(strict?2:3)?"warn":s>0?"unk":"ok"}}
-function check(){
- var t=$("msg").value.trim();if(!t){$("out").innerHTML='<p class="mute">Paste a message or pick an example.</p>';return}
- var r=score(t),o=$("out");
- var label={warn:"Hold on. This looks like a scam.",unk:"Not sure. Check another way.",ok:"Nothing flagged by these checks."}[r.v];
- var why=r.h.length?esc(r.h[0].say):"None of the checks matched.";
- var more=r.h.slice(1).map(function(x){return esc(x.say)}).join(". ");
- var next=r.v==="ok"?"That isn't proof it's safe. If it asks for money or a code, contact the company through its own app.":"Don't use the link or number in the message. Contact the company through its own app or the number on your card.";
- o.innerHTML='<p class="state '+r.v+'">'+label+'</p><p>'+why+(more?'. '+more:'')+'</p><p class="mute">'+next+'</p>'+
- '<dl><dt>Checked</dt><dd>'+now()+'</dd><dt>Valid until</dt><dd>'+later(14)+'</dd><dt>Not checked</dt><dd>Sender identity'+(/https?:\/\//.test(t)?', live link reputation':'')+'</dd></dl>'+
- '<div class="bar"><button type="button" id="wrong">This is wrong</button><span class="mute" id="wm"></span></div>';
- $("wrong").onclick=function(){$("wm").textContent="Marked as disputed and sent for review."};
-}
-
-function marks(t){var m=[];R.forEach(function(r){var x=r.re.exec(t);if(x)m.push({a:x.index,b:x.index+x[0].length,s:r.say})});m.sort(function(p,q){return p.a-q.a});
- var o="",i=0;m.forEach(function(k){if(k.a<i)return;o+=esc(t.slice(i,k.a))+'<mark title="'+esc(k.s)+'">'+esc(t.slice(k.a,k.b))+'<sup>'+esc(k.s)+'</sup></mark>';i=k.b});return o+esc(t.slice(i))}
-function tricks(){var on=$("xray").checked,b=$("xr");document.body.classList.toggle("xr",on);if(!on){b.hidden=true;return}var t=$("msg").value.trim();b.innerHTML=t?marks(t):"";b.hidden=!t}
-$("check").onclick=function(){check();tricks()};
-$("xray").onchange=tricks;
-document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){$("msg").value=S[b.dataset.s];check();tricks()}});
-$("msg").value=S.toll;check();
-$("msg").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();check()}});
-
-var enc=new TextEncoder(),kp=null,cur=null,held=[null,null,null],names=["Helpline site","Grandma's phone","Bank app"];
-function key(){return kp||(kp=crypto.subtle.importKey("raw",enc.encode("ledger-test-key"),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]))}
-function body(o){var c=Object.assign({},o);delete c.sig;return enc.encode(JSON.stringify(c))}
-function hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
-function unhex(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
-function sign(o){return key().then(function(k){return crypto.subtle.sign("HMAC",k,body(o))}).then(function(s){o.sig=hex(s);return o})}
-function ok(o){return key().then(function(k){return crypto.subtle.verify("HMAC",k,unhex(o.sig||"00"),body(o))})}
-function draw(){$("who").innerHTML=names.map(function(n,i){var r=held[i];return'<div id="w'+i+'"><b>'+n+'</b><br><span class="mute">'+(!r?"Nothing yet":r.status==="active"?"Showing warning · v"+r.version:"Withdrawn · v"+r.version)+'</span></div>'}).join("")}
-function say(m){$("log").textContent=m}
-function send(rec){names.forEach(function(n,i){setTimeout(function(){ok(rec).then(function(v){
- if(!v){say("Rejected by "+n+": the signature does not match the issuer's key.");return}
- if(held[i]&&held[i].version>=rec.version)return;
- held[i]=JSON.parse(JSON.stringify(rec));draw();var el=$("w"+i);el.classList.add("hit");setTimeout(function(){el.classList.remove("hit")},600)})},200+i*300)})}
-$("issue").onclick=function(){cur={id:"wl_7f3a",version:1,status:"active",reason:R[0].say};sign(cur).then(function(r){send(r);say("Warning sent to three places.");$("issue").disabled=true;$("retract").disabled=false;$("forge").disabled=false})};
-$("retract").onclick=function(){var n=Object.assign({},cur,{version:cur.version+1,status:"retracted",note:"Reviewed: sender is real, sorry"});delete n.sig;sign(n).then(function(r){cur=r;send(r);say("Retraction sent as version "+r.version+".");$("retract").disabled=true})};
-$("forge").onclick=function(){var f=Object.assign({},cur,{version:cur.version+5,status:"active"});send(f)};
-draw();
-
-var SET=[
- ["Your order 48213 has been dispatched and should arrive on Thursday. No payment is needed.",0],
- ["Your sign-in code is 482913. We will never call you to ask for this code.",0],
- ["Reminder: your tax return is due on 30 June. Sign in to the official portal from your bookmarks.",0],
- ["Your card payment of €42.10 was approved. If this was not you, call the number on your card.",0],
- ["We could not deliver your parcel today. Choose a new day in our app. There is nothing to pay.",0],
- ["Your appointment is confirmed for Tuesday at 10:30. Reply C to cancel.",0],
- ["Import duties of €18.40 apply to your parcel. Pay in the courier's official app before collection.",0],
- ["Your electricity bill for May is ready in your account.",0],
- ["School office: pick-up is at 14:00 tomorrow because of the staff meeting.",0],
- ["Your new SIM is now active. Restart your phone if you have no signal.",0],
- ["Customs fee €1.99 due today or your parcel will be returned. Pay: http://redeliver-eu.example/pay",1],
- ["Bank security here. Read me the 6-digit code we sent to cancel the payment.",1],
- ["Mum I lost my phone, new number. Can you send €400 today?",1],
- ["Your account closes within 24h. Verify now: http://secure-check.example/login",1],
- ["You won a prize! Pay the €2 delivery fee today at http://claim-gift.example",1],
- ["Tell me the PIN from the text so I can stop the fraud on your card.",1]
-];
-var tp=0,fp=0,ng=0,ns=0,rows="";
-SET.forEach(function(x){var f=score(x[0]).v==="warn";if(x[1]){ns++;if(f)tp++}else{ng++;if(f)fp++}
- rows+="<tr><td>"+esc(x[0])+"</td><td>"+(x[1]?"scam":"genuine")+" · "+(f?"flagged":"not flagged")+"</td></tr>"});
-$("tbl").innerHTML=rows;
-var ub=(1-Math.pow(0.05,1/ng))*100;
-$("sum").textContent="Caught "+tp+" of "+ns+" scams. Flagged "+fp+" of "+ng+" genuine messages.";
-
-$("schema").textContent=JSON.stringify({schema:"warning-ledger/0.3",id:"stable across versions",version:"goes up with every change",subject:{kind:"url | phone | message | account | app",value_or_hash:"…"},status:"active | needs_review | no_warning | retracted | expired",reasons:[{rule:"…",says:"plain reason",source:"who published the evidence"}],checked_at:"time",valid_until:"date; after it, no longer current, not proven safe",not_checked:["what could not be checked"],correction:{state:"none | disputed | retracted",history:[]},issuer:"who signs it",sig:"signature over the rest"},null,2);
-})();
-</script>
 </body>
 </html>

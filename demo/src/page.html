@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="An open format for scam warnings that show their working, expire, and can be taken back.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230A7C6B%27/%3E%3C/svg%3E">
+<title>Warning Ledger</title>
+<!--STYLE-->
+<!--SCRIPT-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">Warning Ledger</a>
+  <nav aria-label="Site">
+    <a href="#demo">Demo</a>
+    <a href="https://github.com/vilkaxhq/warning-ledger/blob/main/SPEC.md">Specification</a>
+    <a href="https://github.com/vilkaxhq/warning-ledger">GitHub</a>
+    <button type="button" id="theme" class="theme" aria-label="Switch to dark theme">Dark</button>
+  </nav>
+</header>
+<main>
+
+  <section class="head">
+    <h1>Scam warnings that <em>show their working</em>.</h1>
+    <p class="sub">Most warnings tell you what to think. Few show you why.</p>
+    <p class="lede">Warning Ledger is an open format for scam warnings that carry their evidence, expire when they go stale, and can be corrected everywhere they were shared.</p>
+    <p><a class="more" href="#demo">See how it works</a></p>
+  </section>
+
+  <section id="demo" class="block" aria-labelledby="demo-h">
+    <h2 id="demo-h">See how a correction travels</h2>
+    <p>Each update has a signature. Change the record without the issuer's key and the receiving clients should reject it.</p>
+    <p class="mute">These three recipients are simulated. The repository also includes a separate relay and Firefox add-on that you can run locally. The issuer and the forger use temporary demonstration keys, made in your browser for this visit. A valid signature proves who issued a record, not that the warning is true.</p>
+    <div class="bar">
+      <button type="button" id="issue" disabled>Send warning</button>
+      <button type="button" id="retract" disabled>Retract it</button>
+      <button type="button" id="replay" disabled>Replay old v1</button>
+      <button type="button" id="forge" disabled>Try a forgery</button>
+    </div>
+    <div class="who" id="who"></div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+    <label class="switch"><input type="checkbox" id="inspect">Inspect</label>
+    <div class="inspect" id="ins" hidden>
+      <dl>
+        <dt>Public key</dt><dd class="mono" id="ins-key"></dd>
+        <dt>Key id</dt><dd class="mono" id="ins-kid"></dd>
+        <dt>Verification</dt><dd id="ins-ok"></dd>
+      </dl>
+      <p class="mute">Signed payload: the record without <code>sig</code>, in canonical JSON (RFC 8785). These are the exact bytes the signature covers.</p>
+      <pre id="ins-payload"></pre>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="rec-h">
+    <h2 id="rec-h">Inspect a warning record</h2>
+    <p class="mute">The record the demo above is sending, as a reader would see it.</p>
+    <div class="card" id="card"></div>
+    <div class="code">
+      <div class="code-bar"><span>Raw JSON</span><button type="button" id="copy">Copy</button></div>
+      <pre id="raw"></pre>
+    </div>
+  </section>
+
+  <section class="block tool" aria-labelledby="try-h">
+    <h2 id="try-h">Try a message</h2>
+    <p class="mute">An example checker with eight simple rules, written for this demo. It is not a scam detector.</p>
+    <label for="msg">Message</label>
+    <textarea id="msg" spellcheck="false"></textarea>
+    <div class="bar chips" aria-label="Examples">
+      <button type="button" data-s="toll">Unpaid toll, €4.85</button>
+      <button type="button" data-s="mum">Hi mum, new number</button>
+      <button type="button" data-s="bank">"Your bank's fraud team"</button>
+      <button type="button" data-s="job">€300 a day liking videos</button>
+      <button type="button" data-s="boss">"Sam, it's your boss"</button>
+      <button type="button" data-s="genuine">A real doctor's reminder</button>
+    </div>
+    <div class="bar"><button class="go" type="button" id="check">Check message</button><label class="switch"><input type="checkbox" id="xray">Show matched clues</label></div>
+    <div class="xray" id="xr" hidden aria-live="polite"></div>
+    <div class="result" id="out" aria-live="polite"></div>
+  </section>
+
+  <section class="block" aria-labelledby="eval-h">
+    <h2 id="eval-h">What the example checker misses</h2>
+    <p class="mute">Sixteen hand-written messages, not a benchmark. They show how the rules behave, not real-world accuracy.</p>
+    <table class="matrix" id="matrix"></table>
+    <details>
+      <summary>All sixteen messages</summary>
+      <table id="tbl"></table>
+    </details>
+  </section>
+
+  <section class="block" aria-labelledby="links-h">
+    <h2 id="links-h">Read the details</h2>
+    <ul class="links">
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/blob/main/SPEC.md">Specification</a> <span class="mute">record format, signatures, trust, disputes</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/blob/main/THREAT-MODEL.md">Threat model</a> <span class="mute">what it defends against, and what it does not</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger">Code</a> <span class="mute">library, relay, Firefox add-on</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/tree/main/lib/test">Tests</a> <span class="mute">replay, forgery, key compromise, catch-up</span></li>
+      <li><a href="https://github.com/vilkaxhq/warning-ledger/blob/main/GOVERNANCE.md">Governance</a> <span class="mute">how the format is meant to leave one maker's hands</span></li>
+    </ul>
+  </section>
+
+  <section class="block plan" aria-labelledby="plan-h">
+    <h2 id="plan-h">What I'd build with the fellowship</h2>
+    <p><b>Months 1–3</b>The format and libraries, in the open, with outside review.</p>
+    <p><b>Months 4–6</b>A corrections relay any small team can host.</p>
+    <p><b>Months 7–9</b>An open test set in eight languages.</p>
+    <p><b>Months 10–12</b>Three real pilots and shared governance.</p>
+  </section>
+
+  <section class="block about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <p>I started this after working as a fraud analyst, where I saw real senders, a charity, a small shop, flagged as scams with no way to answer. What is built: the record format, a small library, a relay and a Firefox add-on, all with tests. What is untested: none of it has run in a real service, with real issuers or real disputes, yet.</p>
+  </section>
+
+  <footer>
+    <span>Made by Vilkax.</span>
+    <span>Prototype · Specification draft <span class="mono">0.3</span> · Not independently security-audited</span>
+    <span><a href="https://github.com/vilkaxhq/warning-ledger">Code on GitHub</a> · Apache-2.0 · Runs in your browser</span>
+  </footer>
+</main>
+</body>
+</html>
