@@ -85,10 +85,12 @@ body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(-
     <label for="msg">paste a message</label>
     <textarea id="msg" spellcheck="false"></textarea>
     <div class="bar chips" aria-label="Examples">
-      <button type="button" data-s="cat">your cat won a laptop</button>
-      <button type="button" data-s="paella">hi mum, phone in the paella</button>
+      <button type="button" data-s="toll">unpaid toll, €4.85</button>
+      <button type="button" data-s="mum">hi mum, new number</button>
+      <button type="button" data-s="bank">"your bank's fraud team"</button>
+      <button type="button" data-s="job">€300 a day liking videos</button>
       <button type="button" data-s="boss">"Sam, it's your boss"</button>
-      <button type="button" data-s="genuine">a real library reminder</button>
+      <button type="button" data-s="genuine">a real doctor's reminder</button>
     </div>
     <div class="bar"><button class="go" type="button" id="check">Check it</button><label class="switch"><input type="checkbox" id="xray">scammer x-ray</label></div>
     <div class="xray" id="xr" hidden aria-live="polite"></div>
@@ -139,18 +141,20 @@ body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(-
 <script>
 (function(){
 var S={
- cat:"Congratulations! Your cat Mr Whiskers was picked as Pet of the Month and won a new laptop. Just pay the €2.99 delivery fee today or the prize goes to another cat: http://meow-prize.example/claim",
- paella:"Hi Mum, my phone fell in the paella, this is my new number. Can you send €400 to my friend's account today? Don't call, the speaker is full of rice.",
- bank:"Hello, this is your bank's fraud team. Someone is trying to empty your account. To stop them, read me the 6-digit code we just texted you. Don't tell anyone, not even us.",
+ toll:"Toll notice: you have an unpaid toll charge of €4.85. Pay by 23:59 today to avoid a €50 late fee: https://eu-tollpay.example/pay",
+ mum:"hi mum its me, this is my new number, old phone broke 😩 save this one. can u do me a favour and pay a bill for me today? ill send it back tmrw x",
+ bank:"Hi, it's Laura from your bank's fraud team. We've blocked a €740 payment to Amazon on your card. I'm sending you a code now, just read it back to me so I can cancel it.",
+ job:"Hello! I'm Emma from a recruitment agency. We have a part-time remote job, 60 to 90 min a day, earn €300 a day just liking videos. Interested? Reply YES and I'll add you on WhatsApp",
  boss:"Sam, it's your boss. I'm stuck in a meeting and can't talk. I need 5 Apple gift cards of €100 for a client, today. Send me the codes and keep this between us, it's a surprise.",
- genuine:"Library reminder: 'The Art of Saying No' is due back on Friday. You can renew it in the library app. No fine yet."
+ genuine:"Your GP appointment is on Tue 3 Dec at 10:40. Reply C to cancel. We will never ask for personal or bank details by text."
 };
 var R=[
  {id:"payment-link",re:/(pay|fee|payment|claim).{0,80}https?:\/\//i,w:3,say:"Asks you to pay through a link inside the message"},
- {id:"code-relay",re:/(read me|tell me|share|send us).{0,40}(code|pin)/i,w:3,say:"Asks you to hand over a one-time code"},
- {id:"new-number",re:/(new number|lost my phone|dropped my phone|phone fell).{0,120}(send|transfer).{0,20}(€|\$|£|eur)/i,w:3,say:"A \"new number\" message asking for money"},
+ {id:"code-relay",re:/(read me|tell me|share|send us).{0,40}(code|pin)|(code|pin).{0,40}(read it back|tell me|share it)/i,w:3,say:"Asks you to hand over a one-time code"},
+ {id:"new-number",re:/(new number|lost my phone|dropped my phone|phone fell|phone broke).{0,160}((send|transfer).{0,20}(€|\$|£|eur)|pay a bill|favou?r)/i,w:3,say:"A \"new number\" message asking for money"},
  {id:"gift-cards",re:/gift ?cards?.{0,120}(codes?|send)|(codes?|send).{0,120}gift ?cards?/i,w:3,say:"Asks for gift card codes, which are hard to trace and almost impossible to get back"},
  {id:"secrecy",re:/(keep this between us|don't tell anyone|keep it secret)/i,w:1,say:"Asks you to keep it secret"},
+ {id:"task-job",re:/(part[- ]time|remote).{0,100}(€|\$|£)\s?\d+.{0,20}(a day|per day|daily)/i,w:3,say:"Offers easy money for simple online tasks, a common job scam"},
  {id:"deadline",re:/(today|immediately|within 24 ?h|or it will be returned)/i,w:1,say:"Uses a deadline to rush you"},
  {id:"link-mismatch",re:/https?:\/\/[^\s]+\.(top|xyz|icu|example)\b/i,w:1,say:"The link goes to an unknown domain, not a company's own site"}
 ];
@@ -178,7 +182,7 @@ function tricks(){var on=$("xray").checked,b=$("xr");document.body.classList.tog
 $("check").onclick=function(){check();tricks()};
 $("xray").onchange=tricks;
 document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){$("msg").value=S[b.dataset.s];check();tricks()}});
-$("msg").value=S.cat;check();
+$("msg").value=S.toll;check();
 $("msg").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();check()}});
 
 var enc=new TextEncoder(),kp=null,cur=null,held=[null,null,null],names=["Helpline site","Grandma's phone","Bank app"];
