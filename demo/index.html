@@ -60,27 +60,37 @@ td+td{padding-left:12px;white-space:nowrap;text-align:right;font:.75rem var(--mo
 footer{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:16px}
 footer .mono{font-size:.75rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.switch{display:inline-flex;align-items:center;gap:8px;font:.8rem var(--mono);color:var(--mute);cursor:pointer;user-select:none}
+.switch input{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.switch input:checked{background:var(--warn)}.switch input:checked::after{transform:translateX(14px)}
+.switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xray{font-size:15px;line-height:2.1;background:var(--field);border:1px dashed var(--warn);border-radius:4px;padding:14px}
+.xray mark{background:color-mix(in srgb,var(--warn) 16%,transparent);color:inherit;border-bottom:2px solid var(--warn);padding:1px 2px}
+.xray sup{font:500 .62rem var(--mono);color:var(--warn);margin-left:4px;vertical-align:super;white-space:nowrap}
+body.xr h1 em{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--warn) 30%,transparent) 62%)}
 </style>
 </head>
 <body>
 <main>
-  <div class="tag"><span><b>warning-ledger</b> v0.3 · draft</span><span>Apache-2.0 · runs locally, sends nothing</span></div>
 
   <section class="head">
-    <h1>Scam warnings that <em>show their working</em>, expire, and can say sorry.</h1>
-    <p class="lede">Most scam warnings are a red box and a shrug. This is an open format and a small toolkit that lets any helpline, charity or app say <i>why</i> it warned you, how long that holds, and take it back everywhere when it got it wrong.</p>
+    <h1>Scam warnings that <em>show their working</em>.</h1>
+    <p class="lede">An open format for warnings that explain themselves, expire, and can be taken back.</p>
   </section>
 
   <section class="tool" aria-label="Try it">
-    <label for="msg">$ paste a message, or try one of ours</label>
+    <label for="msg">paste a message</label>
     <textarea id="msg" spellcheck="false"></textarea>
     <div class="bar chips" aria-label="Examples">
       <button type="button" data-s="cat">your cat won a laptop</button>
       <button type="button" data-s="paella">hi mum, phone in the paella</button>
-      <button type="button" data-s="bank">"don't tell anyone, not even us"</button>
+      <button type="button" data-s="boss">"Sam, it's your boss"</button>
       <button type="button" data-s="genuine">a real library reminder</button>
     </div>
-    <div class="bar"><button class="go" type="button" id="check">Check it</button><kbd>⌘/Ctrl + Enter</kbd></div>
+    <div class="bar"><button class="go" type="button" id="check">Check it</button><label class="switch"><input type="checkbox" id="xray">scammer x-ray</label></div>
+    <div class="xray" id="xr" hidden aria-live="polite"></div>
     <div class="result" id="out" aria-live="polite"></div>
   </section>
 
@@ -120,7 +130,7 @@ footer .mono{font-size:.75rem}
 
   <footer>
     <span>Made by Vilkax.</span>
-    <span class="mono">draft 0.3 · november 2026 · no trackers on this page</span>
+    <span class="mono">Apache-2.0 · draft 0.3 · runs in your browser</span>
   </footer>
 </main>
 
@@ -130,12 +140,15 @@ var S={
  cat:"Congratulations! Your cat Mr Whiskers was picked as Pet of the Month and won a new laptop. Just pay the €2.99 delivery fee today or the prize goes to another cat: http://meow-prize.top/claim",
  paella:"Hi Mum, my phone fell in the paella, this is my new number. Can you send €400 to my friend's account today? Don't call, the speaker is full of rice.",
  bank:"Hello, this is your bank's fraud team. Someone is trying to empty your account. To stop them, read me the 6-digit code we just texted you. Don't tell anyone, not even us.",
+ boss:"Sam, it's your boss. I'm stuck in a meeting and can't talk. I need 5 Apple gift cards of €100 for a client, today. Send me the codes and keep this between us, it's a surprise.",
  genuine:"Library reminder: 'The Art of Saying No' is due back on Friday. You can renew it in the library app. No fine yet."
 };
 var R=[
  {id:"payment-link",re:/(pay|fee|payment|claim).{0,80}http:\/\//i,w:3,say:"Asks for a payment through an unencrypted link"},
  {id:"code-relay",re:/(read me|tell me|share|send us).{0,40}(code|pin)/i,w:3,say:"Asks you to hand over a one-time code"},
  {id:"new-number",re:/(new number|lost my phone|dropped my phone|phone fell).{0,120}(send|transfer).{0,20}(€|\$|£|eur)/i,w:3,say:"A \"new number\" message asking for money"},
+ {id:"gift-cards",re:/gift ?cards?.{0,120}(codes?|send)|(codes?|send).{0,120}gift ?cards?/i,w:3,say:"Asks for gift card codes, which are hard to trace and almost impossible to get back"},
+ {id:"secrecy",re:/(keep this between us|don't tell anyone|keep it secret)/i,w:1,say:"Asks you to keep it secret"},
  {id:"deadline",re:/(today|immediately|within 24 ?h|or it will be returned)/i,w:1,say:"Uses a deadline to rush you"},
  {id:"link-mismatch",re:/https?:\/\/[^\s]+\.(top|xyz|icu)\b/i,w:1,say:"The link doesn't belong to any company named in the message"}
 ];
@@ -156,8 +169,13 @@ function check(){
  '<div class="bar"><button type="button" id="wrong">This is wrong</button><span class="mute" id="wm"></span></div>';
  $("wrong").onclick=function(){$("wm").textContent="Marked as disputed and sent for review."};
 }
-$("check").onclick=check;
-document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){$("msg").value=S[b.dataset.s];check()}});
+
+function marks(t){var m=[];R.forEach(function(r){var x=r.re.exec(t);if(x)m.push({a:x.index,b:x.index+x[0].length,s:r.say})});m.sort(function(p,q){return p.a-q.a});
+ var o="",i=0;m.forEach(function(k){if(k.a<i)return;o+=esc(t.slice(i,k.a))+'<mark title="'+esc(k.s)+'">'+esc(t.slice(k.a,k.b))+'<sup>'+esc(k.s)+'</sup></mark>';i=k.b});return o+esc(t.slice(i))}
+function tricks(){var on=$("xray").checked,b=$("xr");document.body.classList.toggle("xr",on);if(!on){b.hidden=true;return}var t=$("msg").value.trim();b.innerHTML=t?marks(t):"";b.hidden=!t}
+$("check").onclick=function(){check();tricks()};
+$("xray").onchange=tricks;
+document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){$("msg").value=S[b.dataset.s];check();tricks()}});
 $("msg").value=S.cat;check();
 $("msg").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();check()}});
 
