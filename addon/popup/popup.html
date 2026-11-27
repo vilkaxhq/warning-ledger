@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warning Ledger</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main>
+  <div class="tag"><span><b>warning-ledger</b> 0.3</span><span>runs locally</span></div>
+  <div>
+    <label for="msg">Paste a message</label>
+    <textarea id="msg" spellcheck="false"></textarea>
+  </div>
+  <div class="bar"><button class="go" type="button" id="check">Check it</button><span class="mute mono" id="hint">Ctrl + Enter</span></div>
+  <section class="result" id="out" aria-live="polite" hidden></section>
+  <p class="mute foot"><a href="#" id="opts">Settings</a> · Five demo rules. Not a scam detector.</p>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

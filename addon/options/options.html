@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warning Ledger settings</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <div class="tag"><span><b>warning-ledger</b> 0.3</span><span>settings</span></div>
+  <h1>Corrections relay</h1>
+  <p>Off by default. With no relay set, the add-on makes no network requests at all.</p>
+  <p class="mute">If you set one, the add-on downloads the relay's full list of signed records about once an hour and matches them on this device. It never sends the messages you check, or their hashes. Records that are not signed by the key below, or that are older than what is already held, are dropped.</p>
+  <form id="form">
+    <div><label for="relay">Relay URL</label><input type="url" id="relay" placeholder="https://relay.example.org/" autocomplete="off"></div>
+    <div><label for="keyid">Issuer key id</label><input type="text" id="keyid" placeholder="example-helpline-2026" autocomplete="off"></div>
+    <div><label for="pub">Issuer public key (Ed25519, base64url)</label><input type="text" id="pub" class="mono" autocomplete="off" spellcheck="false"></div>
+    <div class="bar">
+      <button class="go" type="submit">Save and turn on</button>
+      <button type="button" id="off">Turn off</button>
+      <button type="button" id="sync">Fetch now</button>
+    </div>
+  </form>
+  <p class="mono status" id="status" aria-live="polite"></p>
+
+  <h1>Disputes</h1>
+  <p class="mute">When you press "This is wrong", the add-on saves the hash of the message, the verdict and the rules that fired. It stays on this device.</p>
+  <div class="bar"><span class="mono" id="dcount"></span><button type="button" id="dclear">Clear disputes</button></div>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

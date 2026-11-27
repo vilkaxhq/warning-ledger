@@ -1,0 +1,5 @@
+body{width:380px}
+body.tab{width:auto;max-width:560px;margin:24px auto;padding:0 16px}
+main{display:flex;flex-direction:column;gap:12px;padding:14px}
+.foot{font-size:.75rem;margin:0}
+a{color:var(--accent)}

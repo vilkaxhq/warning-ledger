@@ -1,0 +1,31 @@
+Name
+Warning Ledger
+
+Summary
+Check a message against simple, open scam rules. Each result says why, until when, and what was not checked.
+
+Description
+Paste a message into the popup, or select text on a page and choose "Check selected text with Warning Ledger" from the right-click menu.
+
+Every result shows:
+- the reason, and where the rule came from
+- when it was checked
+- when the result stops being current (after that it is out of date, not proven safe)
+- what was not checked
+
+If you think a result is wrong, press "This is wrong". The dispute is saved on your device.
+
+The checks are five plain demo rules, listed in the source. They are there to show the warning-ledger record format at work. They are not a scam detector and will miss most scams.
+
+Privacy
+No network requests by default. No analytics, no trackers, no remote code. Your messages never leave your device.
+
+You can choose to set a corrections relay on the settings page. The add-on then downloads that relay's list of signed corrections and checks the signatures on your device. It does not send what you check.
+
+Permissions
+- activeTab and contextMenus: for the right-click item on selected text
+- storage: to keep your settings and disputes
+- Optional access to one site, asked for only if you set a relay
+
+About
+An open format for scam warnings that show their working, expire, and can be corrected. Source and specification are Apache-2.0. Built by Vilkax.
