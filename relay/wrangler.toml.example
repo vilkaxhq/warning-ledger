@@ -1,0 +1,8 @@
+name = "warning-ledger-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# kv_namespaces = [{ binding = "RECORDS", id = "<your namespace id>" }]
+
+[vars]
+TRUSTED_KEYS = '{}'
