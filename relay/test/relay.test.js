@@ -59,7 +59,7 @@ test("rejects a forged update with a higher version", async () => {
   const forged = { ...structuredClone(v2), version: 7, status: "active" };
   const res = await relay(post(forged));
   assert.equal(res.status, 403);
-  assert.equal((await res.json()).reason, "bad signature");
+  assert.equal((await res.json()).reason, "invalid issuer signature");
   assert.equal((await (await relay(get("/records/wl_7f3a"))).json()).version, 2);
 });
 
@@ -118,4 +118,95 @@ test("node entry persists to a file across restarts", async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("catch-up: a client that missed updates gets them with since=<cursor>", async () => {
+  const { trustedKeys, kp, v1, v2 } = await setup();
+  const relay = createRelay({ trustedKeys });
+  const first = await (await relay(get("/records?since=0"))).json();
+  assert.deepEqual([first.cursor, first.records.length, first.guarantee], ["0", 0, "latest"]);
+
+  await relay(post(v1));
+  const seen = await (await relay(get("/records?since=" + first.cursor))).json();
+  assert.equal(seen.records.length, 1);
+  const cursor = seen.cursor;
+
+  // The client goes offline. Two more changes happen.
+  await relay(post(v2));
+  const other = await sign(createRecord({
+    id: "wl_9b10",
+    subject: { kind: "phone", hash: await hashSubject("phone", "+34 600 000 000") },
+    status: "needs_review", checkedAt: T0, issuer: { key_id: "helpline-2026" },
+  }), kp.privateKey);
+  await relay(post(other));
+
+  const caught = await (await relay(get("/records?since=" + cursor))).json();
+  assert.deepEqual(caught.records.map((r) => [r.id, r.version]), [["wl_7f3a", 2], ["wl_9b10", 1]]);
+  const none = await (await relay(get("/records?since=" + caught.cursor))).json();
+  assert.equal(none.records.length, 0);
+  assert.equal(none.cursor, caught.cursor);
+  assert.equal((await relay(get("/records?since=abc"))).status, 400);
+});
+
+test("privacy mode turns off single-subject and single-record queries", async () => {
+  const { trustedKeys, v1 } = await setup();
+  const relay = createRelay({ trustedKeys, privacy: true });
+  await relay(post(v1));
+  assert.equal((await relay(get("/records?subject=" + v1.subject.hash))).status, 403);
+  assert.equal((await relay(get("/records/wl_7f3a"))).status, 403);
+  assert.equal((await (await relay(get("/records"))).json()).records.length, 1);
+});
+
+test("full-history relay keeps every version and refuses gaps", async () => {
+  const { trustedKeys, kp, v1, v2 } = await setup();
+  const v3 = await sign(supersede(v2, { status: "active", reasons: v1.reasons }, { note: "Reopened", at: new Date("2026-11-21T09:00:00Z") }), kp.privateKey);
+  const full = createRelay({ trustedKeys, history: "full" });
+  assert.equal((await full(post(v1))).status, 201);
+  const gap = await full(post(v3));
+  assert.equal(gap.status, 409);
+  assert.equal((await gap.json()).reason, "missing intermediate version");
+  await full(post(v2));
+  await full(post(v3));
+  const h = await (await full(get("/records/wl_7f3a/history"))).json();
+  assert.deepEqual(h.records.map((r) => r.version), [1, 2, 3]);
+
+  const latest = createRelay({ trustedKeys });
+  await latest(post(v1));
+  assert.equal((await latest(post(v3))).status, 200);
+  assert.equal((await latest(get("/records/wl_7f3a/history"))).status, 404);
+});
+
+test("simultaneous posts in any order leave the highest version", async () => {
+  const { trustedKeys, kp, v1, v2 } = await setup();
+  const v3 = await sign(supersede(v2, { status: "active", reasons: v1.reasons }, { note: "Reopened", at: new Date("2026-11-21T09:00:00Z") }), kp.privateKey);
+  const relay = createRelay({ trustedKeys });
+  const codes = await Promise.all([v3, v1, v2, v1, v3].map((r) => relay(post(r)).then((x) => x.status)));
+  assert.equal(codes.filter((c) => c === 201).length, 1);
+  assert.equal((await (await relay(get("/records/wl_7f3a"))).json()).version, 3);
+});
+
+test("a relay that restarts keeps its records and its cursor", async () => {
+  const { trustedKeys, v1, v2 } = await setup();
+  const dir = await mkdtemp(join(tmpdir(), "wl-relay-"));
+  const file = join(dir, "records.json");
+  try {
+    const a = createRelay({ store: await fileStore(file), trustedKeys });
+    await a(post(v1));
+    const { cursor } = await (await a(get("/records?since=0"))).json();
+    const b = createRelay({ store: await fileStore(file), trustedKeys });
+    await b(post(v2));
+    const after = await (await b(get("/records?since=" + cursor))).json();
+    assert.deepEqual(after.records.map((r) => r.version), [2]);
+    assert.equal(Number(after.cursor), Number(cursor) + 1);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("an oversized history is refused by size", async () => {
+  const { trustedKeys, v1 } = await setup();
+  const relay = createRelay({ trustedKeys });
+  const history = Array.from({ length: 300 }, (_, i) => ({ version: i + 1, status: "active", at: "2026-11-20T09:00:00Z", note: "" }));
+  const big = { ...v1, version: 301, correction: { state: "none", history } };
+  assert.equal((await relay(post(big))).status, 413);
 });
