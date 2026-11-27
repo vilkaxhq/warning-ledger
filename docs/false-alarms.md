@@ -4,15 +4,18 @@ These are notes on how the demo rules behave. The rules are a demo, not a detect
 
 ## The rules
 
-Five regular expressions in [lib/rules.js](../lib/rules.js), each with a weight:
+Eight regular expressions in [lib/rules.js](../lib/rules.js), each with a weight. The demo page and the add-on use the same file. Results show the ruleset version (`RULESET_VERSION`, now 0.4).
 
 | Rule | Weight | Looks for |
 |---|---|---|
-| payment-link | 3 | pay, fee, payment or claim, followed by an `http://` link |
-| code-relay | 3 | "read me", "tell me", "share" or "send us" near "code" or "pin" |
-| new-number | 3 | a "new number" or lost phone story followed by a request for money |
+| payment-link | 3 | pay, fee, payment or claim, followed by a link |
+| code-relay | 3 | "read me", "tell me", "share" or "send us" near "code" or "pin", or the other way round |
+| new-number | 3 | a "new number" or lost phone story followed by a request for money or a favour |
+| gift-cards | 3 | gift cards near "code" or "send" |
+| task-job | 3 | part-time or remote work paying an amount "a day" |
+| secrecy | 1 | "keep this between us", "don't tell anyone", "keep it secret" |
 | deadline | 1 | today, immediately, within 24h, or it will be returned |
-| link-mismatch | 1 | a link ending in .top, .xyz or .icu |
+| link-mismatch | 1 | a link ending in .top, .xyz, .icu or .example |
 
 A total of 3 or more is a warning. 1 or 2 is "not sure". 0 is "nothing flagged".
 
@@ -25,7 +28,7 @@ Sixteen messages, written by us for the demo page: ten genuine, six scams. They 
 | Scam (6) | 5 | 1 | 0 |
 | Genuine (10) | 0 | 1 | 9 |
 
-- Caught 5 of 6 scams. The miss is "Your account closes within 24h. Verify now: http://secure-check.xyz/login". It only scores 2, because the rules do not know that "verify now" plus a strange link is a common pattern.
+- Caught 5 of 6 scams. The miss is "Your account closes within 24h. Verify now: http://secure-check.example/login". It only scores 2, because the rules do not know that "verify now" plus a strange link is a common pattern.
 - Flagged 0 of 10 genuine messages as a warning.
 - One genuine message got "not sure": "We could not deliver your parcel today...". The word "today" fires the deadline rule.
 

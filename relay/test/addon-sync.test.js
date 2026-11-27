@@ -71,3 +71,33 @@ test("add-on makes no request when no relay is set", async () => {
     delete globalThis.browser;
   }
 });
+
+test("add-on asks only for changes since its last sync", async () => {
+  const kp = await generateKeyPair();
+  const pub = await exportPublicKey(kp.publicKey);
+  const relay = createRelay({ trustedKeys: { h: pub } });
+  const subject = { kind: "url", hash: await hashSubject("url", "http://meow-prize.top/claim") };
+  const v1 = await sign(createRecord({
+    id: "wl_7f3a", subject, issuer: { key_id: "h" },
+    reasons: [{ rule: "payment-link", says: "Asks for a payment", source: "demo" }],
+  }), kp.privateKey);
+  const put = (r) => relay(new Request("http://relay.test/records", { method: "POST", body: JSON.stringify(r) }));
+  await put(v1);
+  const local = { settings: { relayUrl: "https://relay.test/", keyId: "h", publicKey: pub } };
+  globalThis.browser = fakeBrowser(local);
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url) => { asked.push(new URL(String(url)).search); return relay(new Request(String(url))); };
+  try {
+    const { syncCorrections, correctionsFor } = await import("../../addon/sync.js");
+    await syncCorrections({ force: true });
+    await put(await sign(retract(v1, "Sender is real"), kp.privateKey));
+    const r = await syncCorrections({ force: true });
+    assert.deepEqual(asked, ["?since=0", "?since=1"]);
+    assert.equal(r.accepted, 1);
+    assert.equal((await correctionsFor([subject.hash]))[0].status, "retracted");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete globalThis.browser;
+  }
+});

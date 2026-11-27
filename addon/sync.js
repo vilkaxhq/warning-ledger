@@ -1,6 +1,7 @@
 // Optional corrections from a relay. Off unless the user sets a relay
 // URL and a trusted issuer key on the options page. The add-on downloads
-// the whole list and matches locally, so no subject is ever sent.
+// the list of changes since its last sync and matches locally, so no
+// subject is ever sent.
 
 import { merge, importPublicKey, SCHEMA } from "./lib/ledger.js";
 
@@ -14,10 +15,12 @@ export async function getSettings() {
 export async function syncCorrections({ force = false } = {}) {
   const s = await getSettings();
   if (!s.relayUrl || !s.keyId || !s.publicKey) return { skipped: "relay is off" };
-  const { lastSync = 0, corrections = {} } = await browser.storage.local.get(["lastSync", "corrections"]);
+  const { lastSync = 0, corrections = {}, cursor = "0", cursorRelay = "" } = await browser.storage.local.get(["lastSync", "corrections", "cursor", "cursorRelay"]);
   if (!force && Date.now() - lastSync < MIN_INTERVAL) return { skipped: "synced recently" };
 
   const url = new URL("records", s.relayUrl.endsWith("/") ? s.relayUrl : s.relayUrl + "/");
+  // Ask only for what changed since the last sync with this relay.
+  url.searchParams.set("since", cursorRelay === url.origin + url.pathname ? cursor : "0");
   if (!(await browser.permissions.contains({ origins: [url.origin + "/*"] }))) {
     return { error: "No permission for " + url.origin + ". Save the relay again on the options page." };
   }
@@ -29,7 +32,8 @@ export async function syncCorrections({ force = false } = {}) {
   const key = await importPublicKey(s.publicKey);
   const resolveKey = (id) => (id === s.keyId ? key : null);
   const { held, results } = await merge(new Map(Object.entries(corrections)), body.records, { resolveKey });
-  await browser.storage.local.set({ corrections: Object.fromEntries(held), lastSync: Date.now() });
+  const next = typeof body.cursor === "string" && /^\d{1,15}$/.test(body.cursor) ? body.cursor : "0";
+  await browser.storage.local.set({ corrections: Object.fromEntries(held), lastSync: Date.now(), cursor: next, cursorRelay: url.origin + url.pathname });
   return {
     accepted: results.filter((r) => r.accepted).length,
     rejected: results.filter((r) => !r.accepted && r.reason !== "already held").length,

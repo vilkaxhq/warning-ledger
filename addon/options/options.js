@@ -43,7 +43,7 @@ $("form").addEventListener("submit", (e) => {
       return say("That public key could not be read. It should be 32 bytes, base64url.");
     }
     if (!keyId) return say("Enter the issuer key id.");
-    await browser.storage.local.set({ settings: { relayUrl: $("relay").value.trim(), keyId, publicKey }, lastSync: 0 });
+    await browser.storage.local.set({ settings: { relayUrl: $("relay").value.trim(), keyId, publicKey }, lastSync: 0, cursor: "0" });
     say("Saved. Fetching...");
     report(await syncCorrections({ force: true }).catch((err) => ({ error: String(err.message || err) })));
   });

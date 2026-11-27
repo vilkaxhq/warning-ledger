@@ -1,5 +1,5 @@
 import { hashSubject, effectiveStatus } from "../lib/ledger.js";
-import { score, reasonsFor, notCheckedFor } from "../lib/rules.js";
+import { score, reasonsFor, notCheckedFor, RULES_SOURCE } from "../lib/rules.js";
 import { syncCorrections, correctionsFor } from "../sync.js";
 
 const $ = (id) => document.getElementById(id);
@@ -58,7 +58,7 @@ async function check() {
   dl.append(el("dt", {}, "Checked"), el("dd", {}, fmt(now)));
   dl.append(el("dt", {}, "Valid until"), el("dd", {}, until.toISOString().slice(0, 10)));
   dl.append(el("dt", {}, "Not checked"), el("dd", {}, notCheckedFor(text).join(", ")));
-  dl.append(el("dt", {}, "Source"), el("dd", {}, reasons.length ? reasons[0].source : "warning-ledger demo rules 0.3"));
+  dl.append(el("dt", {}, "Source"), el("dd", {}, RULES_SOURCE));
   out.append(dl);
 
   const hashes = await subjectHashes(text);
@@ -78,7 +78,7 @@ async function check() {
   }
 
   const bar = el("div", { class: "bar" });
-  const wrong = el("button", { type: "button" }, "This is wrong");
+  const wrong = el("button", { type: "button" }, "Challenge this warning");
   const msg = el("span", { class: "mute" });
   wrong.addEventListener("click", async () => {
     const { disputes = [] } = await browser.storage.local.get("disputes");

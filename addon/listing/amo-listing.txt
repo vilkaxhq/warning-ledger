@@ -15,7 +15,7 @@ Every result shows:
 
 If you think a result is wrong, press "This is wrong". The dispute is saved on your device.
 
-The checks are five plain demo rules, listed in the source. They are there to show the warning-ledger record format at work. They are not a scam detector and will miss most scams.
+The checks are eight plain demo rules, listed in the source. They are there to show the warning-ledger record format at work. They are not a scam detector and will miss most scams.
 
 Privacy
 No network requests by default. No analytics, no trackers, no remote code. Your messages never leave your device.
