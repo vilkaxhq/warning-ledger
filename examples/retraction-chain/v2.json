@@ -1,0 +1,42 @@
+{
+  "schema": "warning-ledger/0.3",
+  "id": "wl_7f3a",
+  "version": 2,
+  "subject": {
+    "kind": "url",
+    "hash": "sha256:ba3988af3cb76b5f53246f867aa0393a746e6c1ff8b087df584999a8565fea83"
+  },
+  "status": "active",
+  "reasons": [
+    {
+      "rule": "payment-link",
+      "says": "Asks for a payment through an unencrypted link",
+      "source": "warning-ledger demo rules 0.3"
+    }
+  ],
+  "checked_at": "2026-11-21T08:00:00Z",
+  "valid_until": "2026-12-05T08:00:00Z",
+  "not_checked": [
+    "Sender identity",
+    "Live link reputation"
+  ],
+  "correction": {
+    "state": "none",
+    "history": [
+      {
+        "version": 1,
+        "status": "active",
+        "at": "2026-11-21T08:00:00Z",
+        "note": "Rechecked; still live"
+      }
+    ]
+  },
+  "issuer": {
+    "name": "Example Helpline (test issuer)",
+    "key_id": "example-helpline-2026"
+  },
+  "sig": {
+    "alg": "Ed25519",
+    "value": "RFWAaxiK5QksnZOh1YRFF-VCD-s7U_mQxT374fgIQsccvHUQdPZKIX-8Qo9NfRBoDmX7Iw7a2H6Kc8oTvP7hCg"
+  }
+}

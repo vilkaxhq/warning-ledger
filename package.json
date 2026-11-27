@@ -1,0 +1,17 @@
+{
+  "name": "warning-ledger",
+  "version": "0.3.0",
+  "description": "An open format for scam warnings that show their working, expire, and can be corrected",
+  "license": "Apache-2.0",
+  "author": "Vilkax",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test lib/test/*.test.js relay/test/*.test.js",
+    "lint:addon": "npx --yes web-ext lint --source-dir addon --ignore-files dist listing",
+    "build:addon": "scripts/sync-addon.sh && npx --yes web-ext build --source-dir addon --artifacts-dir addon/dist --ignore-files dist listing --overwrite-dest",
+    "relay": "node relay/server.js",
+    "examples": "node scripts/make-examples.js"
+  }
+}

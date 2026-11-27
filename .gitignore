@@ -1,0 +1,5 @@
+node_modules/
+addon/dist/
+records.json
+records.json.tmp
+.DS_Store

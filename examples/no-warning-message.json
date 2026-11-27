@@ -1,0 +1,29 @@
+{
+  "schema": "warning-ledger/0.3",
+  "id": "wl_9a44",
+  "version": 1,
+  "subject": {
+    "kind": "message",
+    "hash": "sha256:e9dec1e1fa926a246bc17fe805659a8c9610b670ae7185942385bbe16a687c2f"
+  },
+  "status": "no_warning",
+  "reasons": [],
+  "checked_at": "2026-11-22T10:00:00Z",
+  "valid_until": "2026-11-25T10:00:00Z",
+  "not_checked": [
+    "Sender identity",
+    "Anything outside the five demo rules"
+  ],
+  "correction": {
+    "state": "none",
+    "history": []
+  },
+  "issuer": {
+    "name": "Example Helpline (test issuer)",
+    "key_id": "example-helpline-2026"
+  },
+  "sig": {
+    "alg": "Ed25519",
+    "value": "xLCbFcmkEvZtyAYZMMJojKR-VWZNTDL2JaocgdmYe5dvDa5Nd4IaL92y0yEW6aX-e-knBhNYHTyqymrehq5QDg"
+  }
+}

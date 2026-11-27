@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vilkax/warning-ledger/schema/warning-record.schema.json",
+  "title": "warning-ledger/0.3 record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "subject", "status", "reasons", "checked_at", "valid_until", "not_checked", "correction", "issuer", "sig"],
+  "properties": {
+    "schema": { "const": "warning-ledger/0.3" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{3,128}$", "description": "Stable across versions." },
+    "version": { "type": "integer", "minimum": 1, "description": "Goes up by one with every change." },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "hash"],
+      "properties": {
+        "kind": { "enum": ["url", "phone", "message", "account", "app"] },
+        "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "SHA-256 of kind + ':' + normalised value. The value itself is never sent." }
+      }
+    },
+    "status": { "enum": ["active", "needs_review", "no_warning", "retracted", "expired"] },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule", "says", "source"],
+        "properties": {
+          "rule": { "type": "string", "minLength": 1, "description": "Machine name of the check that fired." },
+          "says": { "type": "string", "minLength": 1, "description": "The reason in plain words, as shown to a reader." },
+          "source": { "type": "string", "minLength": 1, "description": "Who published the evidence or the rule." }
+        }
+      }
+    },
+    "checked_at": { "type": "string", "format": "date-time" },
+    "valid_until": { "type": "string", "format": "date-time", "description": "After this the record is no longer current. That does not mean safe." },
+    "not_checked": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "history"],
+      "properties": {
+        "state": { "enum": ["none", "disputed", "retracted"] },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version", "status", "at", "note"],
+            "properties": {
+              "version": { "type": "integer", "minimum": 1 },
+              "status": { "enum": ["active", "needs_review", "no_warning", "retracted", "expired"] },
+              "at": { "type": "string", "format": "date-time" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key_id"],
+      "properties": {
+        "key_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" }
+      }
+    },
+    "sig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "value"],
+      "properties": {
+        "alg": { "enum": ["Ed25519", "HMAC-SHA256"], "description": "HMAC-SHA256 is for local tests only. Readers must reject it by default." },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "active" } } },
+      "then": { "properties": { "reasons": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "retracted" } } },
+      "then": { "properties": { "correction": { "properties": { "state": { "const": "retracted" } } } } }
+    }
+  ]
+}

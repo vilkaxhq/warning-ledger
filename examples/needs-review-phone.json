@@ -1,0 +1,35 @@
+{
+  "schema": "warning-ledger/0.3",
+  "id": "wl_5e07",
+  "version": 1,
+  "subject": {
+    "kind": "phone",
+    "hash": "sha256:d76552428d757c39cde3da90826be0916d933d356f2a9f56677dfb13f11b88f6"
+  },
+  "status": "needs_review",
+  "reasons": [
+    {
+      "rule": "reports",
+      "says": "Three readers reported calls asking for a card PIN",
+      "source": "Example Helpline call log"
+    }
+  ],
+  "checked_at": "2026-11-21T15:30:00Z",
+  "valid_until": "2026-11-28T15:30:00Z",
+  "not_checked": [
+    "Whether the number is spoofed",
+    "Who owns the number"
+  ],
+  "correction": {
+    "state": "none",
+    "history": []
+  },
+  "issuer": {
+    "name": "Example Helpline (test issuer)",
+    "key_id": "example-helpline-2026"
+  },
+  "sig": {
+    "alg": "Ed25519",
+    "value": "YF4yk1s6u1KQaYCxd-uhNYSuKBEWuSNXthLpOBz_pvq6lbXidqwP93CSqfuG4kbEgITqObr3tK36-8w0SBY1Cg"
+  }
+}
