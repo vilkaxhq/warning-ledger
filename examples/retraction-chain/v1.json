@@ -15,6 +15,7 @@
     }
   ],
   "checked_at": "2026-11-18T08:00:00Z",
+  "issued_at": "2026-11-18T08:00:00Z",
   "valid_until": "2026-12-02T08:00:00Z",
   "not_checked": [
     "Sender identity",
@@ -30,6 +31,6 @@
   },
   "sig": {
     "alg": "Ed25519",
-    "value": "rURepnpy9j6Wodi_QMzFHLzuL5fJokSm23Ajd4udegidfl8TlUOMxlIIKIBvQSWhN-spA3gAASn2z7MHn-cECQ"
+    "value": "Lqq5JHJvoHfeahg17_KV5oIkPmVKz62dTYnWTeZz-N8RyCpKCiokUTFAff4n-3vEuKUwi-WHNJI7UmyGL_R-Aw"
   }
 }

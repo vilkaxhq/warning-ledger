@@ -15,6 +15,7 @@
     }
   ],
   "checked_at": "2026-11-21T15:30:00Z",
+  "issued_at": "2026-11-21T15:30:00Z",
   "valid_until": "2026-11-28T15:30:00Z",
   "not_checked": [
     "Whether the number is spoofed",
@@ -30,6 +31,6 @@
   },
   "sig": {
     "alg": "Ed25519",
-    "value": "YF4yk1s6u1KQaYCxd-uhNYSuKBEWuSNXthLpOBz_pvq6lbXidqwP93CSqfuG4kbEgITqObr3tK36-8w0SBY1Cg"
+    "value": "kDqM_KGoM3JO6Bjbh6ltVl2l3zBF5oQeyEctCyaTpKoVkdgLxiYOYk_JTizeyVBRqVSW-5jhxddepm-MTP6_BQ"
   }
 }

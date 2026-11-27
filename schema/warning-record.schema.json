@@ -4,7 +4,7 @@
   "title": "warning-ledger/0.3 record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "version", "subject", "status", "reasons", "checked_at", "valid_until", "not_checked", "correction", "issuer", "sig"],
+  "required": ["schema", "id", "version", "subject", "status", "reasons", "checked_at", "issued_at", "valid_until", "not_checked", "correction", "issuer", "sig"],
   "properties": {
     "schema": { "const": "warning-ledger/0.3" },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{3,128}$", "description": "Stable across versions." },
@@ -28,11 +28,27 @@
         "properties": {
           "rule": { "type": "string", "minLength": 1, "description": "Machine name of the check that fired." },
           "says": { "type": "string", "minLength": 1, "description": "The reason in plain words, as shown to a reader." },
-          "source": { "type": "string", "minLength": 1, "description": "Who published the evidence or the rule." }
+          "source": { "type": "string", "minLength": 1, "description": "Who published the evidence or the rule." },
+          "evidence": {
+            "type": "array",
+            "description": "References a reader can check without trusting the issuer.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ref", "provenance"],
+              "properties": {
+                "ref": { "type": "string", "minLength": 1, "description": "Where the evidence can be found, usually a URL." },
+                "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "SHA-256 of the evidence bytes at ref." },
+                "collected_at": { "type": "string", "format": "date-time" },
+                "provenance": { "type": "string", "minLength": 1, "description": "Who collected it and how." }
+              }
+            }
+          }
         }
       }
     },
     "checked_at": { "type": "string", "format": "date-time" },
+    "issued_at": { "type": "string", "format": "date-time", "description": "When this version was signed. Must not go backwards across versions." },
     "valid_until": { "type": "string", "format": "date-time", "description": "After this the record is no longer current. That does not mean safe." },
     "not_checked": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "correction": {
@@ -43,6 +59,7 @@
         "state": { "enum": ["none", "disputed", "retracted"] },
         "history": {
           "type": "array",
+          "maxItems": 256,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -72,7 +89,8 @@
       "required": ["alg", "value"],
       "properties": {
         "alg": { "enum": ["Ed25519", "HMAC-SHA256"], "description": "HMAC-SHA256 is for local tests only. Readers must reject it by default." },
-        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "key_id": { "type": "string", "minLength": 1, "description": "The signing key, when it is not issuer.key_id (a rotated or delegated retraction key)." }
       }
     }
   },

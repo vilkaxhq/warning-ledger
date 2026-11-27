@@ -15,6 +15,7 @@
     }
   ],
   "checked_at": "2026-11-21T08:00:00Z",
+  "issued_at": "2026-11-24T12:00:00Z",
   "valid_until": "2026-12-05T08:00:00Z",
   "not_checked": [
     "Sender identity",
@@ -43,6 +44,7 @@
   },
   "sig": {
     "alg": "Ed25519",
-    "value": "9QMxG686zQond5tu54R39ipEnSREqDyEdPOKz2rY5XHOCnjNrrxnFmsDgvFxduvK_YtdSau5jPEkzx3PgwPFAg"
+    "value": "ZZo_KQO4dxnHb-qScwQKSsmMRNhsDCla2LyWv5bqiZQk8zVBy1bLl-Y01XM9nxhMBaXeTQuAwrcb-WaYH5x6AA",
+    "key_id": "example-helpline-retract-2026"
   }
 }

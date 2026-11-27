@@ -1,0 +1,19 @@
+{
+  "schema": "warning-ledger-issuer/0.3",
+  "issuer": "helpline.example",
+  "name": "Example Helpline (test issuer)",
+  "keys": [
+    {
+      "key_id": "example-helpline-2026",
+      "alg": "Ed25519",
+      "public_key": "FFWOD_lPL9uzrjZLC8JttXHsaHu3jy8FiRLqjb7araA",
+      "role": "issue"
+    },
+    {
+      "key_id": "example-helpline-retract-2026",
+      "alg": "Ed25519",
+      "public_key": "rv__6gtaQJ15nHO2hoyD0wFx3AGZK8vcb-sWHeYrsPk",
+      "role": "retract"
+    }
+  ]
+}
