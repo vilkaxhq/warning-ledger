@@ -70,7 +70,6 @@ This covers warning-ledger/0.3 records, the reference library, relay and add-on.
 - Every warning expires (9).
 - Any affected party can dispute. The issuer must acknowledge within 2 working days, move the record to `needs_review` while it reviews, and decide within 10 (12). The retraction reaches every copy that follows the merge rule.
 - Only issuers on a reader's trust list count, and trust lists should drop issuers that ignore disputes.
-- Report counts alone never make an active warning in the reference rules.
 
 *Limit.* The format cannot stop a trusted issuer from being wrong. It can only make the error visible, short-lived and correctable.
 

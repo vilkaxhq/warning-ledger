@@ -8,17 +8,27 @@ Each warning is one signed JSON record. It says why it was issued and who publis
 
 Most scam warnings are a red box with no explanation, no end date and no way to say sorry. People learn to ignore them, and a wrong warning about a real charity or a small shop can follow it around for years. A shared format would let helplines, banks, browsers and apps show their reasons, let old warnings lapse, and push corrections to everyone holding a copy.
 
+Live demo: <https://warning-ledger.pages.dev/>
+
+Read first:
+
+- [SPEC.md](SPEC.md): the record format, what the signature covers, issuer keys and trust, rotation and revocation, replay protection, catch-up, offline behaviour, expiry, and the dispute policy.
+- [THREAT-MODEL.md](THREAT-MODEL.md): what the design defends against, how, and what is out of scope.
+
+A valid signature proves who issued a record. It does not prove the warning is true.
+
 ## What is here
 
 | Path | What |
 |---|---|
 | [SPEC.md](SPEC.md) | The warning-ledger/0.3 record format |
+| [THREAT-MODEL.md](THREAT-MODEL.md) | Threats, mitigations and what is out of scope |
 | [schema/](schema/) | JSON Schema for a record |
-| [examples/](examples/) | Signed example records and a retraction chain |
-| [lib/](lib/) | `ledger.js`, a small ES module with no dependencies, and the demo rules |
+| [examples/](examples/) | Signed example records, an issuer document and a retraction chain |
+| [lib/](lib/) | `ledger.js`, a small ES module with no dependencies, and `rules.js`, the demo rules shared by the demo and the add-on |
 | [addon/](addon/) | A browser add-on for Firefox that checks pasted or selected text |
 | [relay/](relay/) | A small corrections relay, as a Worker-style fetch handler and a Node server |
-| [demo/](demo/) | The one-page demo |
+| [demo/](demo/) | The one-page demo. `demo/src` is the source; `npm run build:demo` writes `demo/index.html` |
 | [docs/false-alarms.md](docs/false-alarms.md) | What the demo rules get right and wrong |
 
 ## Quick start
@@ -29,16 +39,24 @@ You need Node 22 or later. There is nothing to install.
 npm test
 ```
 
-To try the add-on in Firefox:
+### Install the add-on
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on..." and pick `addon/manifest.json`.
-3. Click the toolbar button and paste a message, or select text on any page and right-click.
+The add-on is not on addons.mozilla.org yet. To try it in Firefox 140 or later:
+
+1. Build it with `npm run build:addon`, or use the zip in `addon/dist/`.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click "Load Temporary Add-on..." and pick `addon/manifest.json` (or the zip).
+4. Click the toolbar button and paste a message, or select text on any page and right-click.
+
+The add-on works offline and sends nothing by default. To get signed corrections, open its settings page and enter a relay URL, an issuer key id and that issuer's public key. It then fetches only the changes since its last sync and matches them on your device.
+
+Firefox removes temporary add-ons when it restarts.
 
 To run a relay locally:
 
 ```sh
 TRUSTED_KEYS='{"example-helpline-2026":"<public key>"}' node relay/server.js
+# PRIVACY=1 turns off single-subject lookups; HISTORY=full keeps every version
 ```
 
 Then set `http://127.0.0.1:8787/` and the same key on the add-on's settings page.
