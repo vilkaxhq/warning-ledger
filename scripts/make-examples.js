@@ -23,6 +23,7 @@ await write("issuer-document/warning-ledger.json", {
   schema: "warning-ledger-issuer/0.3",
   issuer: "helpline.example",
   name: "Example Helpline (test issuer)",
+  dispute_url: "https://helpline.example/disputes",
   keys: [
     { key_id: issuer.key_id, alg: "Ed25519", public_key: await exportPublicKey(publicKey), role: "issue" },
     { key_id: "example-helpline-retract-2026", alg: "Ed25519", public_key: await exportPublicKey(retractor.publicKey), role: "retract" },

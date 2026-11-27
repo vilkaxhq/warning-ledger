@@ -2,17 +2,18 @@
   "schema": "warning-ledger-issuer/0.3",
   "issuer": "helpline.example",
   "name": "Example Helpline (test issuer)",
+  "dispute_url": "https://helpline.example/disputes",
   "keys": [
     {
       "key_id": "example-helpline-2026",
       "alg": "Ed25519",
-      "public_key": "FFWOD_lPL9uzrjZLC8JttXHsaHu3jy8FiRLqjb7araA",
+      "public_key": "ujwwfGTSt6NTlzmcIv4H9GMlN8UXImNeBwpMAAQyy9A",
       "role": "issue"
     },
     {
       "key_id": "example-helpline-retract-2026",
       "alg": "Ed25519",
-      "public_key": "rv__6gtaQJ15nHO2hoyD0wFx3AGZK8vcb-sWHeYrsPk",
+      "public_key": "VPS0nsh-_G6_yQ-k8p0GX0CB4u8zDyX3EMUtHMiIVXI",
       "role": "retract"
     }
   ]
