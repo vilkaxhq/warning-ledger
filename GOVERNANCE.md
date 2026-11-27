@@ -1,6 +1,6 @@
 # Governance
 
-Warning Ledger is maintained for now by Vilkax (Vilkax).
+Warning Ledger is maintained for now by Vilkax.
 
 The aim is neutral stewardship. The format should not belong to any one company, including the one that started it. In practice:
 

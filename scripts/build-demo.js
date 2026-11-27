@@ -24,7 +24,8 @@ const relayImports = relaySrc.match(/^import \{([^}]+)\} from "\.\.\/lib\/ledger
 if (!relayImports) throw new Error("relay/handler.js import line changed");
 
 const js = "// Warning Ledger demo. Built by scripts/build-demo.js from lib/ledger.js,\n// lib/rules.js, relay/handler.js and demo/src/demo.js. Do not edit.\n\"use strict\";\n" +
-  wrap("L", await read("lib/ledger.js")) +
+  // The demo never uses HMAC, so the test-only helper is left out.
+  wrap("L", (await read("lib/ledger.js")).replace(/\n\/\/ HMAC is for local tests only[^\n]*\nexport async function hmacTestKey[\s\S]*?\n}\n/, "\n")) +
   wrap("Rules", await read("lib/rules.js")) +
   wrap("Relay", relaySrc, "const {" + relayImports[1] + "} = L;\n") +
   await read("demo/src/demo.js");

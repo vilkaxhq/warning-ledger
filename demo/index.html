@@ -316,10 +316,6 @@ async function importPublicKey(base64urlRaw) {
   return subtle.importKey("raw", fromBase64url(base64urlRaw), { name: "Ed25519" }, true, ["verify"]);
 }
 
-// HMAC is for local tests only. verify() refuses it unless allowHmac is set.
-async function hmacTestKey(secret) {
-  return subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
 
 function algOf(key) {
   if (key.algorithm.name === "Ed25519") return "Ed25519";
@@ -538,7 +534,7 @@ async function createTrustList(docs) {
   };
 }
 
-return { SCHEMA, MEDIA_TYPE, STATUSES, CORRECTION_STATES, SUBJECT_KINDS, toBase64url, fromBase64url, canonicalize, signedPayload, normalizeSubject, hashSubject, createRecord, MAX_HISTORY, isValidTime, validateRecord, generateKeyPair, exportPublicKey, importPublicKey, hmacTestKey, sign, verify, supersede, retract, dispute, isCurrent, effectiveStatus, signerOf, mergeOne, merge, ISSUER_SCHEMA, WELL_KNOWN_PATH, validateIssuerDocument, discoverIssuer, createTrustList };
+return { SCHEMA, MEDIA_TYPE, STATUSES, CORRECTION_STATES, SUBJECT_KINDS, toBase64url, fromBase64url, canonicalize, signedPayload, normalizeSubject, hashSubject, createRecord, MAX_HISTORY, isValidTime, validateRecord, generateKeyPair, exportPublicKey, importPublicKey, sign, verify, supersede, retract, dispute, isCurrent, effectiveStatus, signerOf, mergeOne, merge, ISSUER_SCHEMA, WELL_KNOWN_PATH, validateIssuerDocument, discoverIssuer, createTrustList };
 })();
 const Rules = (() => {
 // The demo rules. Eight regular expressions with weights, written for
